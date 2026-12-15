@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kākāpō's Advanced Social Studies Journey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Macron-Verified Typography: Lora (native 700 bold) for dignified headings + Inter for crisp UI & body copy -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        /* QA Phase 6 Mobile Scrolling Standard: Vertical touch-pan locked everywhere */
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ecf7f2; /* Soft Pounamu / Aotearoa fern-mist */
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            overscroll-behavior-y: none;
+            touch-action: pan-y !important;
+        }
+
+        /* Phase 2 Macron-Locked Serif Headings: Native Lora 700, zero faux-bold synthesis, generous line-height */
+        h1, h2, h3, .serif-heading {
+            font-family: 'Lora', serif;
+            font-weight: 700 !important;
+            font-synthesis: none;
+            line-height: 1.25;
+            letter-spacing: -0.01em;
+        }
+
+        /* Phase 1 Pounamu Fern-Mist Botanical & Civic Atlas Grid (22px dot-grid + 88px atlas gridlines) */
+        .pounamu-grid {
+            background-color: #ecf7f2;
+            background-image:
+                radial-gradient(rgba(16, 185, 129, 0.17) 1.4px, transparent 1.4px),
+                linear-gradient(to right, rgba(13, 148, 136, 0.065) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(13, 148, 136, 0.065) 1px, transparent 1px);
+            background-size: 22px 22px, 88px 88px, 88px 88px;
+            z-index: 0;
+        }
+
+        .pounamu-halo {
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 340px;
+            height: 340px;
+            background: radial-gradient(circle, rgba(52, 211, 153, 0.24) 0%, rgba(255, 255, 255, 0) 70%);
+            border-radius: 50%;
+            animation: pulse-halo 5.5s infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes pulse-halo {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.2); }
+        }
+
+        .animate-float { animation: float 4s ease-in-out infinite; transform-origin: bottom center; }
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1) rotate(-1deg); }
+            50% { transform: translateY(-10px) scale(1.02) rotate(1deg); }
+            100% { transform: translateY(0px) scale(1) rotate(-1deg); }
+        }
+
+        .animate-bounce-fast { animation: bounce-fast 0.6s infinite; }
+        @keyframes bounce-fast {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-16px); }
+        }
+
+        .animate-pulse-glow { animation: pulse-glow 2.6s infinite alternate; }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 14px rgba(16, 185, 129, 0.25); }
+            100% { box-shadow: 0 0 30px rgba(13, 148, 136, 0.45); }
+        }
+
+        .game-btn {
+            box-shadow: 0 5px 0px rgba(6, 78, 59, 0.16);
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+            touch-action: pan-y !important;
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(4px) !important;
+            box-shadow: 0 1px 0px rgba(6, 78, 59, 0.16) !important;
+        }
+        .level-locked { filter: grayscale(100%) opacity(0.58); pointer-events: none; }
+
+        .error-shake { animation: shake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+            40%, 60% { transform: translate3d(8px, 0, 0); }
+        }
+
+        .screen-container {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease-in-out;
+        }
+        .slide-in-right { transform: translateX(0%); opacity: 1; pointer-events: auto; }
+        .slide-out-left { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+        .slide-out-right { transform: translateX(100%); opacity: 0; pointer-events: none; }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: pop 0.95s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            z-index: 100;
+            font-size: 2rem;
+        }
+        @keyframes pop {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.45) rotate(var(--rot)); opacity: 0; }
+        }
+
+        .star-filled {
+            filter: grayscale(0%) opacity(1) drop-shadow(0 0 6px #f59e0b);
+            transform: scale(1.14);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .star-empty {
+            filter: grayscale(100%) opacity(0.34);
+            transform: scale(0.9);
+            transition: all 0.3s;
+        }
+
+        /* Smartphone Scroll System */
+        .scroll-area {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y !important;
+            overflow-y: auto;
+            overflow-x: hidden;
+            flex: 1 1 0%;
+            min-height: 0;
+        }
+        .scroll-area * {
+            touch-action: pan-y !important;
+        }
+        .scroll-area::-webkit-scrollbar { width: 10px; }
+        .scroll-area::-webkit-scrollbar-track { background: rgba(16, 185, 129, 0.12); border-radius: 10px; }
+        .scroll-area::-webkit-scrollbar-thumb {
+            background: rgba(13, 148, 136, 0.48);
+            border-radius: 10px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        /* Phase 3 Unified Amber TTS Focus Halo */
+        .tts-active {
+            box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.58) !important;
+            border-color: #d97706 !important;
+            transform: scale(1.012);
+            transition: all 0.25s ease-in-out;
+        }
+
+        .speech-bubble { position: relative; }
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 18px 18px 0;
+            border-style: solid;
+            border-color: white transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 1;
+        }
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -26px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 24px 24px 0;
+            border-style: solid;
+            border-color: #6ee7b7 transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 0;
+        }
+
+        .nature-element {
+            position: absolute;
+            opacity: 0.36;
+            animation: drift linear infinite;
+            pointer-events: none;
+            z-index: 0;
+            filter: drop-shadow(0 4px 6px rgba(6, 78, 59, 0.08));
+        }
+        @keyframes drift {
+            from { transform: translateX(-20vw) rotate(0deg); }
+            to { transform: translateX(120vw) rotate(360deg); }
+        }
+
+        #level-visual-glyph { font-size: 3.75rem; line-height: 1; }
+        @media (min-width: 640px) { #level-visual-glyph { font-size: 5rem; } }
+
+        @keyframes cluePop {
+            0% { opacity: 0; transform: translateY(-6px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .clue-enter { animation: cluePop 0.28s ease-out forwards; }
+    </style>
+</head>
+<body>
+
+    <!-- Phase 1: Pounamu Fern-Mist Botanical & Civic Atlas Background -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden pounamu-grid">
+        <div class="pounamu-halo"></div>
+        <div class="nature-element" style="top: 12%; animation-duration: 48s; font-size: 3.3rem;">🌿</div>
+        <div class="nature-element" style="top: 32%; animation-duration: 62s; animation-delay: -18s; font-size: 3.0rem;">⚖️</div>
+        <div class="nature-element" style="top: 54%; animation-duration: 54s; animation-delay: -10s; font-size: 3.6rem;">🕊️</div>
+        <div class="nature-element" style="top: 76%; animation-duration: 68s; animation-delay: -28s; font-size: 3.1rem;">🤝</div>
+        <div class="absolute bottom-0 w-full h-1/2 bg-gradient-to-t from-emerald-100/75 via-teal-50/35 to-transparent opacity-85"></div>
+    </div>
+
+    <!-- Phase 1: 10 Native/Endemic Aotearoa Wildlife SVGs (Pure Solid Geometry, Zero <defs> or Gradient IDs) -->
+    <!-- 1. Flagship Kākāpō (Hub, Stage 1, Finale) -->
+    <template id="svg-kakapo">
+        <svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Kākāpō guide">
+            <ellipse cx="60" cy="108" rx="30" ry="6" fill="#064e3b" opacity="0.16"/>
+            <path d="M46,95 L42,106 M46,95 L48,107 M46,95 L53,105" stroke="#85745d" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M74,95 L67,105 M74,95 L73,107 M74,95 L79,106" stroke="#85745d" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M26,76 Q10,88 18,100 Q34,96 42,84 Z" fill="#3f6212"/>
+            <path d="M22,82 Q15,92 22,97" stroke="#65a30d" stroke-width="2" fill="none" opacity="0.7"/>
+            <ellipse cx="60" cy="68" rx="35" ry="34" fill="#4d7c0f"/>
+            <ellipse cx="60" cy="74" rx="25" ry="24" fill="#84cc16" opacity="0.52"/>
+            <path d="M45,66 Q50,70 55,66 M63,66 Q68,70 73,66 M42,76 Q48,80 54,76 M58,78 Q64,82 70,78 M49,86 Q55,90 61,86" stroke="#365314" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.65"/>
+            <path d="M26,64 C24,46 38,44 42,60 C44,74 34,88 26,78 Z" fill="#3f6212"/>
+            <path d="M94,64 C96,46 82,44 78,60 C76,74 86,88 94,78 Z" fill="#3f6212"/>
+            <path d="M31,64 Q36,68 35,76 M89,64 Q84,68 85,76" stroke="#bef264" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>
+            <circle cx="60" cy="39" r="24" fill="#65a30d"/>
+            <path d="M48,22 Q54,19 60,22 Q66,19 72,22" stroke="#365314" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.55"/>
+            <ellipse cx="51" cy="40" rx="11.5" ry="12" fill="#d9f99d"/>
+            <ellipse cx="69" cy="40" rx="11.5" ry="12" fill="#d9f99d"/>
+            <ellipse cx="60" cy="44" rx="14" ry="10" fill="#ecfccb" opacity="0.85"/>
+            <circle cx="50" cy="38" r="4.3" fill="#1c1917"/>
+            <circle cx="70" cy="38" r="4.3" fill="#1c1917"/>
+            <circle cx="51.4" cy="36.6" r="1.4" fill="#ffffff"/>
+            <circle cx="71.4" cy="36.6" r="1.4" fill="#ffffff"/>
+            <path d="M52,48 L43,53 M51,45 L41,47 M68,48 L77,53 M69,45 L79,47" stroke="#4d7c0f" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/>
+            <path d="M54,43 Q60,39 66,43 L60,55 Z" fill="#e7e5e4" stroke="#a8a29e" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M56,44 Q60,46 64,44" stroke="#a8a29e" stroke-width="1.2" fill="none"/>
+        </svg>
+    </template>
+    <!-- 2. Kekeno (New Zealand fur seal) -->
+    <template id="svg-kekeno">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Kekeno guide">
+            <path d="M10,85 C30,95 70,95 80,70 C90,40 75,20 60,25 C50,28 45,45 35,55 C20,70 10,70 10,85 Z" fill="#4a4441"/>
+            <path d="M40,70 C50,85 70,80 60,65 Z" fill="#302c2a"/>
+            <circle cx="65" cy="35" r="3" fill="#000"/>
+            <circle cx="66" cy="34" r="1" fill="#fff"/>
+            <circle cx="80" cy="32" r="4" fill="#1a1a1a"/>
+            <path d="M82,35 L95,40 M82,38 L93,45" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+    </template>
+    <!-- 3. Kiwi -->
+    <template id="svg-kiwi">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Kiwi guide">
+            <path d="M40,75 L40,90 M35,90 L45,90 M60,75 L60,90 M55,90 L65,90" stroke="#d97736" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="50" cy="55" rx="35" ry="25" fill="#5c4033"/>
+            <circle cx="25" cy="45" r="15" fill="#5c4033"/>
+            <path d="M12,50 Q5,65 2,80" stroke="#e8c39e" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <circle cx="20" cy="42" r="2.5" fill="#000"/>
+            <circle cx="20.8" cy="41.2" r="0.9" fill="#fff"/>
+        </svg>
+    </template>
+    <!-- 4. Endemic Kererū (Native wood pigeon — replaces domesticated Huntaway for 100% native wildlife) -->
+    <template id="svg-kereru">
+        <svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Kererū guide">
+            <ellipse cx="60" cy="108" rx="26" ry="5" fill="#064e3b" opacity="0.14"/>
+            <path d="M52,92 L50,104 M46,104 L55,104 M68,92 L70,104 M65,104 L74,104" stroke="#b91c1c" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M24,78 L10,98 L36,92 Z" fill="#1e293b"/>
+            <ellipse cx="56" cy="68" rx="32" ry="26" fill="#047857"/>
+            <path d="M44,54 C66,52 80,68 74,88 C58,96 38,88 38,70 C38,60 40,56 44,54 Z" fill="#ffffff"/>
+            <path d="M28,62 C36,48 56,50 60,64 C52,78 34,82 28,62 Z" fill="#4c1d95" opacity="0.88"/>
+            <path d="M32,64 C40,55 52,58 54,66 C48,74 36,75 32,64 Z" fill="#0f766e" opacity="0.85"/>
+            <circle cx="72" cy="36" r="16" fill="#065f46"/>
+            <path d="M60,46 Q72,54 84,46 Q76,56 62,54 Z" fill="#6d28d9" opacity="0.8"/>
+            <circle cx="78" cy="33" r="3.4" fill="#dc2626"/>
+            <circle cx="78" cy="33" r="1.8" fill="#111827"/>
+            <circle cx="78.8" cy="32.2" r="0.8" fill="#ffffff"/>
+            <path d="M87,34 Q99,36 89,42 Z" fill="#dc2626"/>
+            <path d="M93,36 Q99,36.5 94,39 Z" fill="#f59e0b"/>
+        </svg>
+    </template>
+    <!-- 5. Kea -->
+    <template id="svg-kea">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Kea guide">
+            <path d="M40,80 L40,90 M55,80 L55,90" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+            <path d="M20,60 L5,85 L25,75 Z" fill="#4d5e3c"/>
+            <ellipse cx="45" cy="55" rx="25" ry="30" fill="#5e6b45"/>
+            <path d="M35,45 C50,45 65,70 45,80 Z" fill="#5e6b45"/>
+            <path d="M40,55 C55,55 60,70 45,75 Z" fill="#d95e16"/>
+            <circle cx="60" cy="35" r="18" fill="#5e6b45"/>
+            <path d="M75,30 C90,30 90,50 80,55 C85,45 80,40 75,40 Z" fill="#4a4a4a"/>
+            <circle cx="65" cy="32" r="2.5" fill="#000"/>
+            <circle cx="55" cy="40" r="4" fill="#d95e16" opacity="0.6"/>
+        </svg>
+    </template>
+    <!-- 6. Whio (Blue duck) -->
+    <template id="svg-whio">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Whio guide">
+            <ellipse cx="50" cy="60" rx="35" ry="25" fill="#5A6B7C"/>
+            <circle cx="75" cy="40" r="15" fill="#5A6B7C"/>
+            <path d="M70,55 Q80,80 40,85 Z" fill="#8B4513"/>
+            <path d="M85,35 Q98,40 88,45 Z" fill="#E6DCC8"/>
+            <circle cx="78" cy="35" r="2.5" fill="#000"/>
+            <circle cx="78.8" cy="34.2" r="0.9" fill="#fff"/>
+        </svg>
+    </template>
+    <!-- 7. Tūī -->
+    <template id="svg-tui">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Tūī guide">
+            <path d="M30,80 Q50,90 65,70 Q75,40 60,30 Q40,30 30,50 Z" fill="#1A2B3C"/>
+            <circle cx="55" cy="60" r="6" fill="#FFFFFF"/>
+            <circle cx="65" cy="35" r="2.2" fill="#000"/>
+            <circle cx="65.7" cy="34.4" r="0.8" fill="#fff"/>
+            <path d="M68,32 Q85,35 68,40 Z" fill="#111"/>
+        </svg>
+    </template>
+    <!-- 8. Ruru (Morepork) -->
+    <template id="svg-ruru">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Ruru guide">
+            <ellipse cx="50" cy="65" rx="30" ry="25" fill="#5C4033"/>
+            <circle cx="50" cy="35" r="22" fill="#4A3020"/>
+            <circle cx="40" cy="35" r="8" fill="#F4C430"/>
+            <circle cx="60" cy="35" r="8" fill="#F4C430"/>
+            <circle cx="40" cy="35" r="3" fill="#000"/>
+            <circle cx="60" cy="35" r="3" fill="#000"/>
+            <path d="M45,45 L55,45 L50,55 Z" fill="#111"/>
+        </svg>
+    </template>
+    <!-- 9. Takahē -->
+    <template id="svg-takahe">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Takahē guide">
+            <ellipse cx="45" cy="60" rx="35" ry="30" fill="#204070"/>
+            <ellipse cx="70" cy="40" rx="15" ry="18" fill="#204070"/>
+            <path d="M80,30 Q95,45 80,55 Z" fill="#C03030"/>
+            <circle cx="75" cy="35" r="2.5" fill="#000"/>
+            <path d="M35,80 L35,95 M55,80 L55,95" stroke="#C03030" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+    </template>
+    <!-- 10. Pīwakawaka (Fantail) -->
+    <template id="svg-piwakawaka">
+        <svg viewBox="0 0 100 100" class="w-24 h-24 sm:w-40 sm:h-40 drop-shadow-2xl" role="img" aria-label="Pīwakawaka guide">
+            <path d="M40,55 C40,40 50,30 65,30 C75,30 80,40 75,55 C70,70 50,75 40,55 Z" fill="#8B5A2B"/>
+            <path d="M60,35 C70,35 75,45 70,55 Z" fill="#4A3020"/>
+            <ellipse cx="55" cy="50" rx="15" ry="10" fill="#E6DCC8"/>
+            <path d="M75,45 L85,42 L78,50 Z" fill="#333"/>
+            <circle cx="65" cy="40" r="3" fill="#000"/>
+            <circle cx="66" cy="39" r="1" fill="#fff"/>
+            <path d="M45,55 C20,40 10,60 15,80 C30,70 45,75 55,65 Z" fill="#A08060"/>
+            <path d="M15,80 C25,85 45,85 55,75" fill="none" stroke="#fff" stroke-width="2"/>
+            <path d="M50,70 L45,85 M55,70 L55,85" stroke="#333" stroke-width="2"/>
+        </svg>
+    </template>
+
+    <!-- Phase 6: 320 px Exact-Math Top-Right 5-Control Utility Bar (44 + 4*28 + 4*4 = 172 px at 320 px; sm:w-12 sm:h-12 on desktop) -->
+    <div class="absolute top-2 sm:top-4 right-2 sm:right-4 z-[60] flex gap-1 sm:gap-2 pointer-events-auto items-center">
+        <button id="btn-educator" type="button" data-silent-click="true" class="game-btn bg-emerald-700 hover:bg-emerald-600 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 border-white shadow-lg" title="Educator Notes &amp; Voice Settings" aria-label="Educator Notes">🎓</button>
+        <button id="btn-sfx" type="button" data-silent-click="true" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 border-white ring-2 ring-lime-300 shadow-lg" title="Sound Effects: ON (Tap to mute chimes)" aria-label="Toggle Sound Effects" aria-pressed="true">🔔</button>
+        <button id="btn-music" type="button" data-silent-click="true" class="game-btn bg-teal-600 hover:bg-teal-500 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 border-white shadow-lg" title="Ambient Music: OFF (Tap to play)" aria-label="Toggle Ambient Music" aria-pressed="false">🎵</button>
+        <button id="btn-speed" type="button" data-silent-click="true" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white rounded-full w-11 h-7 sm:w-auto sm:px-3.5 sm:h-12 flex items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-sm font-extrabold border-2 border-white shadow-lg" title="Voice Speed: Normal 0.96x (Tap to change)" aria-label="Cycle Voice Speed">
+            <span id="speed-icon">🦜</span>
+            <span id="speed-label" class="hidden sm:inline tracking-tight">Normal</span>
+            <span id="speed-short" class="sm:hidden tracking-tighter">1x</span>
+        </button>
+        <button id="btn-speech" type="button" data-silent-click="true" class="game-btn bg-sky-600 hover:bg-sky-500 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-xl border-2 border-white shadow-lg" title="Read Aloud (Tap again to stop)" aria-label="Read Aloud">🔊</button>
+    </div>
+
+    <!-- MAIN HUB SCREEN -->
+    <div id="screen-hub" class="screen-container slide-in-right absolute inset-0 flex flex-col items-center pt-12 sm:pt-20 pb-4 z-20 pointer-events-none">
+        <div class="bg-white/95 px-4 py-3.5 sm:px-8 sm:py-6 rounded-3xl shadow-2xl border-4 border-emerald-400 mb-3.5 sm:mb-5 text-center max-w-4xl mx-3 sm:mx-4 z-10 shrink-0 mt-1 sm:mt-0 relative overflow-hidden pointer-events-auto">
+            <div class="absolute top-0 left-0 w-full h-2.5 bg-gradient-to-r from-emerald-600 via-teal-500 to-lime-500"></div>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-5">
+                <div id="hub-kakapo-badge" class="w-16 h-16 sm:w-24 sm:h-24 shrink-0 animate-float flex items-center justify-center"></div>
+                <div class="flex-1">
+                    <div class="inline-flex flex-wrap items-center justify-center gap-1.5 mb-1">
+                        <span class="bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-extrabold uppercase tracking-wider">Ages 10–12 • NZC Levels 3–4</span>
+                        <span class="bg-teal-100 text-teal-900 border border-teal-300 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-extrabold uppercase tracking-wider">Core 50 • Ethics, Justice &amp; Society</span>
+                    </div>
+                    <!-- pt-1.5 pb-0.5 prevents top-edge macron clipping on bg-clip-text headings -->
+                    <h1 class="text-2xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-800 via-teal-700 to-emerald-900 pt-1.5 pb-0.5 mb-1.5 drop-shadow-sm serif-heading">Kākāpō's Advanced Social Studies Journey</h1>
+                    <p class="text-teal-900 text-xs sm:text-base font-semibold leading-snug" id="hub-instruction">Kia ora, Junior Kaitiaki! Test your civic judgement across 50 real-world Aotearoa scenarios in ethics, democracy, and Te Tiriti o Waitangi.</p>
+                </div>
+            </div>
+            <!-- Phase 7: Live Dual Hub Mastery Badge + QA Unlock All + Reset Progress Controls -->
+            <div class="mt-3 pt-2.5 border-t border-emerald-100 flex flex-wrap items-center justify-center gap-2">
+                <span id="hub-progress-badge" class="bg-emerald-50 text-emerald-900 border-2 border-emerald-200 px-3 py-1 rounded-full text-xs sm:text-sm font-bold">🌿 0/50 Concepts • 0/10 Stages</span>
+                <button type="button" id="btn-qa-unlock" class="game-btn bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-400 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold flex items-center gap-1 cursor-pointer" title="Toggle unlocking all 10 stages for classroom review or QA">
+                    <span id="qa-unlock-icon">🔓</span>
+                    <span id="qa-unlock-label">QA Unlock All: OFF</span>
+                </button>
+                <button type="button" id="btn-reset-hub" class="game-btn bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-300 px-3 py-1 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1 cursor-pointer" title="Reset all mastery progress and QA unlock state">
+                    <span>🔄</span>
+                    <span>Reset Progress</span>
+                </button>
+            </div>
+        </div>
+        <div id="map-nodes" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 relative z-10 w-full max-w-5xl px-3.5 sm:px-4 overflow-y-auto scroll-area flex-1 min-h-0 pb-36 sm:pb-16 pointer-events-auto"></div>
+    </div>
+
+    <!-- LEVEL PLAY SCREEN -->
+    <div id="screen-level" class="screen-container slide-out-right absolute inset-0 flex flex-col z-10 pt-16 sm:pt-20 pointer-events-none">
+
+        <!-- Phase 6: Top-Left Stack Capped strictly at max-w-[40%] (128 px at 320 px => >= 36 px gap from 172 px right bar) -->
+        <div class="absolute top-2 sm:top-4 left-2 sm:left-4 z-50 flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-2.5 pointer-events-auto max-w-[40%] sm:max-w-[46%]">
+            <button id="btn-back" type="button" class="game-btn bg-emerald-800 hover:bg-emerald-700 text-white rounded-full px-2.5 py-1 sm:px-5 sm:py-2 font-extrabold text-[11px] sm:text-lg border-2 border-white whitespace-nowrap shadow-lg">⬅️ Atlas</button>
+            <div id="level-progress" class="bg-white/95 rounded-full px-1.5 sm:px-3 py-0.5 sm:py-1.5 flex items-center gap-0.5 sm:gap-1 shadow-lg border-2 border-emerald-400 min-h-[24px] sm:min-h-[42px] flex-wrap" aria-label="Stage mastery progress"></div>
+        </div>
+
+        <!-- Scrollable Level Play Area -->
+        <div class="relative flex-1 min-h-0 flex flex-col items-center justify-start px-3.5 py-3 sm:p-8 overflow-y-auto scroll-area z-10 w-full pointer-events-auto" id="level-playarea">
+            <div class="flex flex-col items-center justify-center w-full relative shrink-0 max-w-4xl mx-auto">
+                <!-- Stage & Investigation Tag -->
+                <div id="level-stage-badge" class="bg-emerald-100/95 text-emerald-900 border-2 border-emerald-300 px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-3 shadow-sm"></div>
+
+                <!-- Speech Bubble Inquiry Prompt (Keyboard Enter/Space accessible narration toggle) -->
+                <div id="instruction-box" tabindex="0" role="button" data-silent-click="true" aria-label="Scenario prompt. Press Enter or Space, or tap, to listen." class="speech-bubble bg-white p-5 sm:p-7 rounded-3xl shadow-xl border-4 sm:border-[6px] border-emerald-300 text-center w-full mb-6 sm:mb-8 transition-all duration-300 z-20 cursor-pointer focus:outline-none focus:ring-4 focus:ring-amber-400" title="Tap or press Enter to hear scenario">
+                    <p id="level-instruction" class="text-lg sm:text-3xl text-slate-800 leading-snug serif-heading"></p>
+                </div>
+
+                <!-- Native Wildlife Guide & Visual Anchor -->
+                <div class="flex items-center justify-center gap-4 sm:gap-6 mb-3 sm:mb-5 z-10">
+                    <div id="level-character" class="transform scale-90 sm:scale-105 origin-bottom filter drop-shadow-2xl"></div>
+                    <div id="level-visual" class="bg-white/95 p-4 sm:p-6 rounded-full shadow-lg border-4 border-emerald-200 font-bold text-slate-800 text-center flex items-center justify-center min-w-[92px] min-h-[92px] sm:min-w-[114px] sm:min-h-[114px] transition-transform duration-200 animate-pulse-glow">
+                        <span id="level-visual-glyph" aria-hidden="true"></span>
+                    </div>
+                </div>
+
+                <!-- Phase 3 & 5: Diagnostic Field Clue / Germane Schema Takeaway Strip + Listen Toggle + Self-Paced Advance -->
+                <div id="feedback-banner" role="status" aria-live="polite" class="hidden w-full max-w-3xl mb-4 px-4 py-3.5 sm:px-6 sm:py-4 rounded-2xl border-2 text-left shadow-md clue-enter">
+                    <div class="flex items-start justify-between gap-2.5">
+                        <div class="flex items-start gap-2.5 flex-1">
+                            <span id="feedback-icon" class="text-xl sm:text-2xl shrink-0 mt-0.5" aria-hidden="true">🔎</span>
+                            <div class="flex-1">
+                                <div id="feedback-label" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-0.5">Field Clue</div>
+                                <p id="feedback-text" class="text-sm sm:text-base font-semibold leading-snug"></p>
+                            </div>
+                        </div>
+                        <button type="button" id="btn-listen-feedback" data-silent-click="true" class="game-btn bg-white/90 hover:bg-sky-100 border-2 border-sky-300 text-sky-900 rounded-2xl px-2.5 py-2 text-lg sm:text-xl shrink-0 shadow-sm" title="Listen to feedback (Tap again to stop)" aria-label="Listen to feedback">🔊</button>
+                    </div>
+                    <!-- Self-Paced Germane Advance Button (shown strictly upon mastering current investigation) -->
+                    <div id="next-brief-row" class="hidden mt-3 pt-2.5 border-t border-emerald-200/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-emerald-800">Take a moment to reflect, then press Enter or tap to continue.</span>
+                        <button type="button" id="btn-next-brief" class="game-btn bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-sm sm:text-base px-5 py-2.5 rounded-full border-2 border-white shadow-md whitespace-nowrap">Next Investigation →</button>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-scroll-hint" class="text-xs sm:text-sm font-bold text-emerald-950 bg-emerald-50/95 hover:bg-emerald-100 border-2 border-emerald-300 px-4 py-1.5 rounded-full mb-4 shadow-sm cursor-pointer transition-colors">
+                    ↕️ Swipe up or tap here to view all 3 choices
+                </button>
+            </div>
+
+            <!-- Three Tactile Pastel Option Cards + Individual Listen Buttons -->
+            <div id="level-options" class="flex flex-col w-full max-w-3xl gap-3.5 sm:gap-5 shrink-0 px-1 sm:px-2"></div>
+
+            <!-- Phase 6 Bottom Scroll Cushion (h-[45svh]) so Option C always centres comfortably on 320 px smartphones -->
+            <div class="w-full h-[45svh] shrink-0 pointer-events-none"></div>
+        </div>
+
+        <!-- Transition Overlay -->
+        <div id="loading-overlay" class="absolute inset-0 bg-emerald-950/80 backdrop-blur-md z-[55] hidden flex-col items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-auto">
+            <div class="text-7xl animate-spin mb-5">🧭</div>
+            <h3 class="text-2xl sm:text-4xl text-emerald-100 bg-emerald-900/95 px-8 py-4 rounded-full shadow-2xl border-4 border-emerald-400 serif-heading">Next Civic Brief...</h3>
+        </div>
+    </div>
+
+    <!-- LEVEL SUCCESS MODAL (ARIA Dialog) -->
+    <div id="modal-success" role="dialog" aria-modal="true" aria-labelledby="success-title" class="absolute inset-0 bg-slate-900/60 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto p-3">
+        <div class="bg-white p-7 sm:p-11 rounded-3xl shadow-2xl border-8 border-emerald-400 text-center max-w-md w-full transform transition-transform scale-90" id="success-box">
+            <div class="text-7xl sm:text-8xl mb-4 animate-bounce" aria-hidden="true">🌟</div>
+            <h2 class="text-3xl sm:text-4xl text-emerald-800 mb-3 serif-heading" id="success-title">Ka pai! Civic Stage Complete!</h2>
+            <p class="text-base sm:text-xl font-semibold text-slate-700 mb-7 leading-snug" id="success-msg">You applied clear ethical reasoning across all 5 field investigations.</p>
+            <button id="btn-next" type="button" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xl sm:text-2xl py-4 px-8 rounded-full border-4 border-white w-full shadow-lg">Return to Journey Atlas</button>
+        </div>
+    </div>
+
+    <!-- FINALE MODAL (Flagship Kākāpō Celebration, ARIA Dialog) -->
+    <div id="modal-finale" role="dialog" aria-modal="true" aria-labelledby="finale-title" class="absolute inset-0 bg-slate-900/80 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto p-3">
+        <div class="bg-white p-7 sm:p-11 rounded-3xl shadow-2xl border-8 border-emerald-500 text-center max-w-lg w-full transform transition-transform scale-90 relative overflow-hidden" id="finale-box">
+            <div class="absolute inset-0 pounamu-grid opacity-35 pointer-events-none"></div>
+            <div id="finale-kakapo" class="flex justify-center mb-3 relative z-10 animate-float"></div>
+            <h2 id="finale-title" class="text-3xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-800 via-teal-700 to-lime-700 pt-1.5 pb-0.5 mb-3 relative z-10 serif-heading">Tino Pai Rawa Atu!</h2>
+            <p class="text-base sm:text-xl font-semibold text-slate-700 mb-7 relative z-10 leading-relaxed">You mastered all 50 Core Social Studies briefs in Kākāpō's Journey! You are ready to lead with integrity, equity, and respect for Te Tiriti o Waitangi.</p>
+            <button id="btn-restart" type="button" class="game-btn bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xl sm:text-2xl py-4 px-8 rounded-full border-4 border-white w-full shadow-xl relative z-10">Reset Progress &amp; Play Again</button>
+        </div>
+    </div>
+
+    <!-- EDUCATOR NOTES MODAL (Sweller CLT Citations + Single-Voice Audio Controls + Live Voice Badge) -->
+    <div id="modal-educator" role="dialog" aria-modal="true" aria-labelledby="educator-title" class="absolute inset-0 bg-slate-900/60 flex items-center justify-center z-[80] hidden backdrop-blur-md pointer-events-auto p-3">
+        <div class="bg-white p-6 sm:p-9 rounded-3xl shadow-2xl border-8 border-emerald-500 max-w-3xl w-full transform transition-transform scale-90 max-h-[90vh] overflow-y-auto scroll-area" id="educator-box">
+            <div class="inline-block bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2">NZ Curriculum Levels 3–4 • Years 6–8</div>
+            <h2 id="educator-title" class="text-2xl sm:text-4xl text-emerald-900 mb-5 serif-heading">Educator Notes: Sweller CLT &amp; Respectful Audio</h2>
+
+            <div class="text-slate-800 space-y-5 mb-6 text-sm sm:text-base leading-relaxed">
+                <p><strong>Kākāpō's Advanced Social Studies Journey (Core 50)</strong> scales 50 civic concepts across 10 progressive stages for 10-to-12-year-old learners in Aotearoa New Zealand, blending real-world inquiry with <strong>Cognitive Load Theory (CLT)</strong>.</p>
+
+                <!-- Streamlined Single-Voice Audio Selector + Live Active Voice Badge + Test Read-Aloud -->
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h3 class="text-lg sm:text-xl text-emerald-900 serif-heading">🔊 Read-Aloud Voice Settings</h3>
+                        <span id="active-voice-badge" class="bg-white text-emerald-900 border border-emerald-300 px-2.5 py-1 rounded-full text-xs font-bold">Detecting voice...</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 mb-3">Uses one continuous English voice (prioritising NZ, AU, and GB natural female voices) with zero mid-sentence splicing. Authentic Te Reo Māori kupu remain visible on screen with verified macrons while spoken audio translates phrases cleanly into English—keeping <strong>Kākāpō</strong> accent-tuned.</p>
+                    <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+                        <select id="voice-select" aria-label="Select read-aloud voice" class="flex-1 bg-white border-2 border-emerald-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="">Detecting available voices...</option>
+                        </select>
+                        <button type="button" id="btn-test-voice" data-silent-click="true" class="game-btn bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm px-5 py-2.5 rounded-xl border-2 border-white whitespace-nowrap shadow">▶ Test Read-Aloud</button>
+                    </div>
+                </div>
+
+                <!-- Pedagogical Architecture -->
+                <div class="bg-teal-50/70 border-2 border-teal-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
+                    <h3 class="text-lg sm:text-xl text-teal-900 serif-heading">🧠 Instructional Design &amp; Cognitive Load</h3>
+                    <ul class="list-disc pl-5 space-y-2 text-slate-800">
+                        <li><strong>Managing Intrinsic Load (Element Interactivity):</strong> Every prompt stays crisp (20–27 words) and scaffolds systematically from single civic principles (<em>Seed</em>, Stages 1–2) → paired cause-and-effect mechanisms (<em>Sprout</em>, Stages 3–6) → multi-variable trade-offs and Te Tiriti o Waitangi (<em>Stem</em>, Stages 7–9) → applied leadership (<em>Bloom</em>, Stage 10).</li>
+                        <li><strong>Optimising Germane Load:</strong> Every investigation pairs two plausible misconceptions balanced within &le; 15% character length spread, delivers a tailored <strong>Field Clue</strong> on wrong choices, and offers a self-paced <strong>Schema Takeaway</strong> so working memory consolidates transferable civic schemas without premature auto-advance.</li>
+                        <li><strong>Minimising Extraneous Load:</strong> High-contrast Pounamu botanical layout, macron-locked <code>Lora 700</code> + <code>Inter</code> typography, decoupled SFX and music toggles, and fluent age-calibrated speech pacing (<code>0.96×</code> Normal, <code>0.84×</code> Steady, <code>1.08×</code> Brisk).</li>
+                    </ul>
+                </div>
+
+                <!-- Mandatory Peer-Reviewed Sweller CLT Citations -->
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
+                    <h3 class="text-lg sm:text-xl text-slate-900 serif-heading">📚 Peer-Reviewed Academic References (Sweller CLT)</h3>
+                    <ol class="list-decimal pl-5 space-y-2 text-xs sm:text-sm text-slate-700">
+                        <li><strong>Primary Modern Synthesis:</strong> Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (2019). Cognitive Architecture and Instructional Design: 20 Years Later. <em>Educational Psychology Review</em>, 31(2), 261–292. <a href="https://doi.org/10.1007/s10648-019-09465-5" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline break-all">https://doi.org/10.1007/s10648-019-09465-5</a></li>
+                        <li><strong>Foundational Synthesis:</strong> Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (1998). Cognitive Architecture and Instructional Design. <em>Educational Psychology Review</em>, 10(3), 251–296. <a href="https://doi.org/10.1023/A:1022193728205" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline break-all">https://doi.org/10.1023/A:1022193728205</a></li>
+                        <li><strong>Seminal Problem-Solving Study:</strong> Sweller, J. (1988). Cognitive Load During Problem Solving: Effects on Learning. <em>Cognitive Science</em>, 12(2), 257–285. <a href="https://doi.org/10.1207/s15516709cog1202_4" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline break-all">https://doi.org/10.1207/s15516709cog1202_4</a></li>
+                    </ol>
+                </div>
+            </div>
+
+            <button id="btn-close-educator" type="button" class="game-btn bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xl py-3.5 px-8 rounded-full border-4 border-white w-full text-center shadow-lg">Close Educator Notes</button>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================================
+           1. GAME STATE, SAFE TIMER LIFECYCLE & MOBILE TOUCH-DRAG GUARD
+        ============================================================================ */
+        const GameState = {
+            unlockedLevel: 1,
+            savedProgressLevel: 1,
+            qaUnlockedAll: false,
+            completedLevels: new Set(),
+            masteredConcepts: new Set(),
+            currentLevelObj: null,
+            currentScreen: 'hub',
+            currentQuestionIndex: 0,
+            hasMasteredCurrentQuestion: false,
+            hasAdvancedCurrentQuestion: false,
+            isTransitioning: false,
+            activeFeedbackText: ''
+        };
+
+        const pendingTimers = new Set();
+
+        function scheduleSafeTimer(fn, delay) {
+            const id = setTimeout(() => {
+                pendingTimers.delete(id);
+                fn();
+            }, delay);
+            pendingTimers.add(id);
+            return id;
+        }
+
+        function clearPendingTimers() {
+            pendingTimers.forEach((id) => clearTimeout(id));
+            pendingTimers.clear();
+        }
+
+        function hideLoadingOverlayImmediate() {
+            const loader = document.getElementById('loading-overlay');
+            if (!loader) return;
+            loader.classList.add('opacity-0', 'hidden');
+            loader.classList.remove('flex', 'pointer-events-auto');
+        }
+
+        let touchStartY = 0;
+        let touchStartX = 0;
+        let isTouchDragging = false;
+
+        document.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches.length === 1) {
+                touchStartY = e.touches[0].clientY;
+                touchStartX = e.touches[0].clientX;
+                isTouchDragging = false;
+            }
+        }, { passive: true });
+
+        document.addEventListener('touchmove', (e) => {
+            if (e.touches && e.touches.length === 1) {
+                const dy = Math.abs(e.touches[0].clientY - touchStartY);
+                const dx = Math.abs(e.touches[0].clientX - touchStartX);
+                if (dy > 10 || dx > 10) {
+                    isTouchDragging = true;
+                }
+            }
+        }, { passive: true });
+
+        /* ============================================================================
+           2. AGE-CALIBRATED SPEECH PACING (AGES 10-12 FLUENT CADENCE)
+        ============================================================================ */
+        const SpeechPacing = {
+            modes: [
+                { rate: 0.96, pauseMs: 250, label: 'Normal', shortLabel: '1x',   icon: '🦜', title: 'Voice Speed: Normal 0.96x (Ages 10–12 Default)' },
+                { rate: 0.84, pauseMs: 330, label: 'Steady', shortLabel: '.8x',  icon: '🐢', title: 'Voice Speed: Steady 0.84x (Careful Listening)' },
+                { rate: 1.08, pauseMs: 200, label: 'Brisk',  shortLabel: '1.1x', icon: '⚡', title: 'Voice Speed: Brisk 1.08x (Fluent Reader)' }
+            ],
+            currentIndex: 0,
+            get current() { return this.modes[this.currentIndex]; },
+            cycle() {
+                this.currentIndex = (this.currentIndex + 1) % this.modes.length;
+                return this.current;
+            }
+        };
+
+        /* ============================================================================
+           3. DECOUPLED & DEFENSIVE TONE.JS SOUND MANAGER (INDEPENDENT SFX & MUSIC)
+        ============================================================================ */
+        const SoundManager = {
+            isSfxEnabled: true,
+            isMusicPlaying: false,
+            initialized: false,
+            bgMusic: null,
+            bgParts: [],
+            uiSynth: null,
+            fxSynth: null,
+            errorSynth: null,
+
+            ensureInit() {
+                if (this.initialized || typeof Tone === 'undefined') return;
+                try {
+                    this.uiSynth = new Tone.Synth({
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.01, decay: 0.09, sustain: 0, release: 0.1 }
+                    }).toDestination();
+                    this.uiSynth.volume.value = -13;
+
+                    this.fxSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.04, decay: 0.28, sustain: 0.18, release: 0.9 }
+                    }).toDestination();
+                    this.fxSynth.volume.value = -10;
+
+                    this.errorSynth = new Tone.MembraneSynth({
+                        pitchDecay: 0.05,
+                        octaves: 2,
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.01, decay: 0.25, sustain: 0, release: 0.18 }
+                    }).toDestination();
+                    this.errorSynth.volume.value = -9;
+
+                    this.bgMusic = new Tone.Synth({
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.22, decay: 0.3, sustain: 0.22, release: 1.1 }
+                    }).toDestination();
+                    this.bgMusic.volume.value = -26;
+
+                    const melodies = [
+                        [{ time: "0:0:0", note: "C4", dur: "4n" }, { time: "0:1:0", note: "E4", dur: "4n" }, { time: "0:2:0", note: "G4", dur: "2n" }],
+                        [{ time: "0:0:0", note: "F4", dur: "4n" }, { time: "0:1:0", note: "A4", dur: "4n" }, { time: "0:2:0", note: "G4", dur: "2n" }]
+                    ];
+
+                    this.bgParts = melodies.map((mel) => {
+                        const part = new Tone.Part((time, value) => {
+                            try {
+                                this.bgMusic.triggerAttackRelease(value.note, value.dur, time);
+                            } catch (_) {}
+                        }, mel);
+                        part.loop = true;
+                        part.loopEnd = "1m";
+                        return part;
+                    });
+
+                    Tone.Transport.loop = true;
+                    Tone.Transport.loopEnd = "8m";
+                    this.bgParts[0].start("0m").stop("4m");
+                    this.bgParts[1].start("4m").stop("8m");
+                    Tone.Transport.bpm.value = 90;
+                    this.initialized = true;
+                } catch (err) {
+                    console.warn("Tone.js initialization deferred:", err);
+                }
+            },
+
+            async ensureAudioRunning() {
+                try {
+                    if (typeof Tone === 'undefined') return false;
+                    if (Tone.context && Tone.context.state !== 'running') {
+                        await Tone.start();
+                    }
+                    this.ensureInit();
+                    return Boolean(this.initialized && Tone.context && Tone.context.state === 'running');
+                } catch (_) {
+                    return false;
+                }
+            },
+
+            async playClick() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.ensureAudioRunning();
+                    if (ready && this.uiSynth) {
+                        this.uiSynth.triggerAttackRelease("A5", "32n");
+                    }
+                } catch (_) {}
+            },
+
+            async playSuccess() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.ensureAudioRunning();
+                    if (ready && this.fxSynth) {
+                        const now = Tone.now();
+                        this.fxSynth.triggerAttackRelease(["C4", "E4", "G4", "C5"], "8n", now);
+                    }
+                } catch (_) {}
+            },
+
+            async playError() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.ensureAudioRunning();
+                    if (ready && this.errorSynth) {
+                        this.errorSynth.triggerAttackRelease("C2", "8n");
+                    }
+                } catch (_) {}
+            },
+
+            toggleSfx() {
+                this.isSfxEnabled = !this.isSfxEnabled;
+                const btn = document.getElementById('btn-sfx');
+                if (btn) {
+                    btn.textContent = this.isSfxEnabled ? '🔔' : '🔕';
+                    btn.setAttribute('aria-pressed', String(this.isSfxEnabled));
+                    btn.title = this.isSfxEnabled ? 'Sound Effects: ON (Tap to mute chimes)' : 'Sound Effects: OFF (Tap to unmute chimes)';
+                    btn.classList.toggle('bg-emerald-600', this.isSfxEnabled);
+                    btn.classList.toggle('hover:bg-emerald-500', this.isSfxEnabled);
+                    btn.classList.toggle('ring-2', this.isSfxEnabled);
+                    btn.classList.toggle('ring-lime-300', this.isSfxEnabled);
+                    btn.classList.toggle('bg-slate-500', !this.isSfxEnabled);
+                    btn.classList.toggle('hover:bg-slate-400', !this.isSfxEnabled);
+                }
+                if (this.isSfxEnabled) {
+                    this.playClick();
+                }
+            },
+
+            async toggleMusic() {
+                try {
+                    const ready = await this.ensureAudioRunning();
+                    if (!ready) return;
+                    const btn = document.getElementById('btn-music');
+                    if (this.isMusicPlaying) {
+                        Tone.Transport.pause();
+                        this.isMusicPlaying = false;
+                        if (btn) {
+                            btn.setAttribute('aria-pressed', 'false');
+                            btn.title = 'Ambient Music: OFF (Tap to play)';
+                            btn.classList.remove('bg-teal-800', 'ring-2', 'ring-lime-300');
+                            btn.classList.add('bg-teal-600');
+                        }
+                    } else {
+                        Tone.Transport.start();
+                        this.isMusicPlaying = true;
+                        if (btn) {
+                            btn.setAttribute('aria-pressed', 'true');
+                            btn.title = 'Ambient Music: ON (Tap to pause)';
+                            btn.classList.remove('bg-teal-600');
+                            btn.classList.add('bg-teal-800', 'ring-2', 'ring-lime-300');
+                        }
+                    }
+                } catch (err) {
+                    console.warn("Audio toggle blocked by browser policy:", err);
+                }
+            }
+        };
+
+        /* ============================================================================
+           4. UNIFIED SINGLE-VOICE RESPECTFUL ENGLISH SPEECH ENGINE (PHASE 2 & 3)
+        ============================================================================ */
+        const SpeechEngine = (() => {
+            let currentVoice = null;
+            let availableEnglishVoices = [];
+            let userSelectedVoiceURI = null;
+            let activeUtterance = null;
+            let speechTimeout = null;
+            let activeHighlightEl = null;
+            let activeSpeechKey = null;
+            let isSpeakingNow = false;
+            let currentSpeechSession = 0;
+
+            const PREFERRED_FEMALE_VOICES = [
+                'molly', 'aria', 'natasha', 'sonia', 'libby', 'karen', 'catherine',
+                'hazel', 'samantha', 'moira', 'tessa', 'victoria', 'serena', 'martha',
+                'google uk english female', 'google australian'
+            ];
+            const DEPRIORITISED_MALE_VOICES = [
+                'david', 'mark', 'george', 'daniel', 'gordon', 'james', 'guy',
+                'william', 'ryan', 'sean', 'mitchell', 'oliver', 'arthur', 'fred',
+                'google uk english male'
+            ];
+
+            // Deduplicated 52-entry Social Studies & Aotearoa Te Reo Māori Spoken Map
+            // (53 Te Reo rules including accent-tuned flagship Kākāpō), sorted longest-key-first
+            const englishSpokenMap = {
+                "Aotearoa New Zealand's": "New Zealand's",
+                "Aotearoa New Zealand": "New Zealand",
+                "Te Tiriti o Waitangi": "the Treaty of Waitangi",
+                "Tino Pai Rawa Atu": "Outstanding work",
+                "tino rangatiratanga": "self-determination",
+                "kapa haka rōpū": "Maori performing arts group",
+                "tangata whenua": "the indigenous people of the land",
+                "Junior Kaitiaki": "Junior Guardian",
+                "several whānau": "several families",
+                "Te Reo Māori": "the Maori language",
+                "kaitiakitanga": "environmental guardianship",
+                "whanaungatanga": "strong community connection",
+                "local whānau": "local families",
+                "every whānau": "every family",
+                "manaakitanga": "warm hospitality",
+                "kotahitanga": "unity and collective purpose",
+                "kāwanatanga": "honourable governance",
+                "mana whenua": "local indigenous land guardians",
+                "mahinga kai": "traditional food-gathering",
+                "mātauranga": "traditional knowledge",
+                "Papatūānuku": "Earth Mother",
+                "Pīwakawaka": "Fantail",
+                "wāhi tapu": "sacred heritage",
+                "Te Tiriti": "the Treaty",
+                "kaumātua": "respected elders",
+                "Aotearoa": "New Zealand",
+                "Kaitiaki": "Guardian",
+                "Matariki": "the Maori New Year",
+                "Tamariki": "young people",
+                "Tino pai": "Excellent work",
+                "pōwhiri": "formal welcome ceremony",
+                "pounamu": "greenstone",
+                "tikanga": "cultural protocols",
+                "Kia ora": "Hello",
+                "whānau": "families",
+                "kōrero": "discussion",
+                "taonga": "treasures",
+                "Kekeno": "New Zealand fur seal",
+                "Takahē": "Takahe",
+                "Kererū": "native wood pigeon",
+                "Ka pai": "Well done",
+                "marae": "Maori community meeting ground",
+                "Māori": "Maori",
+                "kura": "school",
+                "hapū": "sub-tribe",
+                "rōpū": "group",
+                "mana": "dignity",
+                "Whio": "blue duck",
+                "Ruru": "native owl",
+                "iwi": "tribes",
+                "Tūī": "Tui bird",
+                "kai": "food",
+                "hui": "community gathering",
+                "Kea": "mountain parrot"
+            };
+
+            const sortedSpokenEntries = Object.entries(englishSpokenMap).sort((a, b) => b[0].length - a[0].length);
+
+            function scoreVoice(voice) {
+                const lang = (voice.lang || '').replace('_', '-').toLowerCase();
+                const name = (voice.name || '').toLowerCase();
+                let score = 0;
+
+                if (lang === 'en-nz') score += 400;
+                else if (lang === 'en-au') score += 320;
+                else if (lang === 'en-gb') score += 260;
+                else if (lang === 'en-us') score += 180;
+                else if (lang.startsWith('en')) score += 100;
+
+                const femaleIdx = PREFERRED_FEMALE_VOICES.findIndex((n) => name.includes(n));
+                if (femaleIdx !== -1) score += 220 - (femaleIdx * 6);
+                if (name.includes('female') || name.includes('natural') || name.includes('online')) score += 45;
+                if (DEPRIORITISED_MALE_VOICES.some((n) => name.includes(n)) || name.includes('male')) score -= 180;
+                return score;
+            }
+
+            function isNonRhoticVoice(voice) {
+                if (!voice) return true;
+                const lang = (voice.lang || '').replace('_', '-').toLowerCase();
+                const name = (voice.name || '').toLowerCase();
+                if (lang.startsWith('en-nz') || lang.startsWith('en-au') || lang.startsWith('en-gb') || lang.startsWith('en-za')) {
+                    return true;
+                }
+                return /zealand|australia|uk|british|molly|natasha|sonia|libby|karen|catherine|hazel/.test(name);
+            }
+
+            function updateActiveVoiceBadge() {
+                const badge = document.getElementById('active-voice-badge');
+                if (!badge) return;
+                const tuning = isNonRhoticVoice(currentVoice) ? 'Kaarkaarpaw' : 'Kaahkaahpoh';
+                if (currentVoice) {
+                    badge.textContent = `Voice: ${currentVoice.name} (${currentVoice.lang}) • Kākāpō: ${tuning}`;
+                } else {
+                    badge.textContent = `Voice: System Default (en-NZ) • Kākāpō: ${tuning}`;
+                }
+            }
+
+            function populateVoiceSelector() {
+                const select = document.getElementById('voice-select');
+                if (!select) return;
+                select.textContent = '';
+                if (!availableEnglishVoices.length) {
+                    const opt = document.createElement('option');
+                    opt.value = '';
+                    opt.textContent = 'System default English voice';
+                    select.appendChild(opt);
+                    updateActiveVoiceBadge();
+                    return;
+                }
+                availableEnglishVoices.forEach((v) => {
+                    const opt = document.createElement('option');
+                    opt.value = v.voiceURI;
+                    opt.textContent = `${v.name} (${v.lang})`;
+                    if (currentVoice && v.voiceURI === currentVoice.voiceURI) {
+                        opt.selected = true;
+                    }
+                    select.appendChild(opt);
+                });
+                updateActiveVoiceBadge();
+            }
+
+            function loadVoices() {
+                try {
+                    if (!('speechSynthesis' in window)) return;
+                    const voices = window.speechSynthesis.getVoices();
+                    if (!voices || !voices.length) {
+                        updateActiveVoiceBadge();
+                        return;
+                    }
+
+                    availableEnglishVoices = voices
+                        .filter((v) => (v.lang || '').toLowerCase().startsWith('en'))
+                        .sort((a, b) => scoreVoice(b) - scoreVoice(a));
+
+                    if (userSelectedVoiceURI) {
+                        const match = availableEnglishVoices.find((v) => v.voiceURI === userSelectedVoiceURI);
+                        if (match) {
+                            currentVoice = match;
+                            populateVoiceSelector();
+                            return;
+                        }
+                    }
+
+                    currentVoice = availableEnglishVoices[0] || voices[0] || null;
+                    populateVoiceSelector();
+                } catch (_) {}
+            }
+
+            function selectVoiceByURI(uri) {
+                userSelectedVoiceURI = uri;
+                const chosen = availableEnglishVoices.find((v) => v.voiceURI === uri);
+                if (chosen) {
+                    currentVoice = chosen;
+                    updateActiveVoiceBadge();
+                }
+            }
+
+            function sanitizeForSpeech(text) {
+                if (!text) return "";
+                let safeText = String(text);
+
+                // 1. Social Studies & Curriculum notation prosody expansions
+                safeText = safeText
+                    .replace(/\bNZC\s+(?:Levels?|L)\s*3\s*[–-]\s*4\b/gi, "New Zealand Curriculum Levels 3 to 4")
+                    .replace(/\bCLT\b/g, "Cognitive Load Theory")
+                    .replace(/\bUN\s+Convention\b/g, "United Nations Convention")
+                    .replace(/\bUN\b/g, "United Nations")
+                    .replace(/\bQ&A\b/gi, "question and answer")
+                    .replace(/\bMPs\b/g, "Members of Parliament")
+                    .replace(/(\d+(?:\.\d+)?)×/g, "$1 times")
+                    .replace(/(\d+(?:\.\d+)?)%/g, "$1 percent")
+                    .replace(/≤/g, "less than or equal to")
+                    .replace(/~/g, "about ");
+
+                // 2. Flagship Exception: Accent-aware Kākāpō pronunciation using Unicode letter/number lookarounds
+                const kakapoPronunciation = isNonRhoticVoice(currentVoice) ? "Kaarkaarpaw" : "Kaahkaahpoh";
+                safeText = safeText.replace(/(?<![\p{L}\p{N}])Kākāpō('s)?(?![\p{L}\p{N}])/giu, (_, possessive) => {
+                    return `${kakapoPronunciation}${possessive || ''}`;
+                });
+
+                // 3. Longest-key-first Te Reo Māori -> smooth English substitution (Unicode lookarounds + giu flag)
+                for (const [key, value] of sortedSpokenEntries) {
+                    const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    safeText = safeText.replace(
+                        new RegExp(`(?<![\\p{L}\\p{N}])${escapedKey}(?![\\p{L}\\p{N}])`, "giu"),
+                        value
+                    );
+                }
+
+                // 4. Hardened post-substitution article & punctuation cleanup (u-consonant + silent-h guards)
+                safeText = safeText
+                    .replace(/\b(the)\s+the\b/gi, "$1")
+                    .replace(/\ba\s+(respected elders|tribes|treasures|families|local indigenous land guardians|cultural protocols)\b/gi, "the $1")
+                    .replace(/\b(a)\s+(?=(?:(?:[aeio]|u(?!(?:ni|se|su|tensil|tility|kulele|-)))[a-z]*|(?:hour|honest|heir|honour)[a-z]*)\b)(?!(?:one|once|eu)[a-z]*\b)/gi, (m) => (m[0] === 'A' ? 'An ' : 'an '))
+                    .replace(/\b(an)\s+(?=(?:[bcdfgjklmnpqrstvwxyz]|h(?!our|onest|eir|onour)|uni|use|usu|one|once|eu|utensil|utility|ukulele|u-))/gi, (m) => (m[0] === 'A' ? 'A ' : 'a '))
+                    .replace(/\s*[—–]\s*/g, ", ")
+                    .replace(/(?<![\p{L}\p{N}])'([^']+)'(?![\p{L}\p{N}])/gu, "$1")
+                    .replace(/\s{2,}/g, " ");
+
+                return safeText.trim();
+            }
+
+            function clearHighlight() {
+                if (activeHighlightEl) {
+                    activeHighlightEl.classList.remove('tts-active');
+                    activeHighlightEl = null;
+                }
+            }
+
+            function stop() {
+                currentSpeechSession++;
+                isSpeakingNow = false;
+                activeSpeechKey = null;
+                if (speechTimeout) {
+                    clearTimeout(speechTimeout);
+                    speechTimeout = null;
+                }
+                try {
+                    if ('speechSynthesis' in window) {
+                        window.speechSynthesis.cancel();
+                    }
+                } catch (_) {}
+                clearHighlight();
+                activeUtterance = null;
+            }
+
+            function speak(text, highlightEl = null, speechKey = null) {
+                stop();
+                if (!text || !('speechSynthesis' in window)) return;
+
+                const sessionId = currentSpeechSession;
+                activeSpeechKey = speechKey || text;
+                isSpeakingNow = true;
+
+                speechTimeout = setTimeout(() => {
+                    if (sessionId !== currentSpeechSession) return;
+                    if (!currentVoice) loadVoices();
+
+                    try {
+                        if (window.speechSynthesis.paused) {
+                            window.speechSynthesis.resume();
+                        }
+                    } catch (_) {}
+
+                    const cleanText = sanitizeForSpeech(text);
+                    const rawChunks = cleanText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleanText];
+                    const chunks = rawChunks.map((c) => c.trim()).filter(Boolean);
+                    const pacing = SpeechPacing.current;
+
+                    if (highlightEl) {
+                        activeHighlightEl = highlightEl;
+                        highlightEl.classList.add('tts-active');
+                    }
+
+                    let chunkIndex = 0;
+                    const finishAll = () => {
+                        if (sessionId !== currentSpeechSession) return;
+                        isSpeakingNow = false;
+                        activeSpeechKey = null;
+                        clearHighlight();
+                        activeUtterance = null;
+                    };
+
+                    const speakNextChunk = () => {
+                        if (sessionId !== currentSpeechSession) return;
+                        if (chunkIndex >= chunks.length) {
+                            finishAll();
+                            return;
+                        }
+
+                        try {
+                            const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
+                            activeUtterance = utterance;
+                            if (currentVoice) {
+                                utterance.voice = currentVoice;
+                                utterance.lang = currentVoice.lang;
+                            } else {
+                                utterance.lang = 'en-NZ';
+                            }
+
+                            utterance.rate = pacing.rate;
+                            utterance.pitch = 1.02;
+
+                            utterance.onend = () => {
+                                if (sessionId !== currentSpeechSession) return;
+                                chunkIndex++;
+                                if (chunkIndex < chunks.length) {
+                                    speechTimeout = setTimeout(speakNextChunk, pacing.pauseMs);
+                                } else {
+                                    finishAll();
+                                }
+                            };
+
+                            utterance.onerror = () => {
+                                if (sessionId !== currentSpeechSession) return;
+                                finishAll();
+                            };
+
+                            window.speechSynthesis.speak(utterance);
+                        } catch (_) {
+                            finishAll();
+                        }
+                    };
+
+                    speakNextChunk();
+                }, 40);
+            }
+
+            function toggleSpeak(text, highlightEl = null, speechKey = null) {
+                const key = speechKey || text;
+                if (isSpeakingNow && activeSpeechKey === key) {
+                    stop();
+                    return;
+                }
+                speak(text, highlightEl, key);
+            }
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = loadVoices;
+                loadVoices();
+            }
+
+            return { loadVoices, selectVoiceByURI, sanitizeForSpeech, speak, toggleSpeak, stop };
+        })();
+
+        /* ============================================================================
+           5. CORE 50 SOCIAL STUDIES CURRICULUM (AGES 10-12 • NZC LEVELS 3-4)
+              - Sequential conceptId: 1..50
+              - Every prompt strictly 20-27 words (inside 18-32 word target)
+              - Every option triad balanced strictly <= 12% character spread (inside <= 15%)
+              - Exact-string correctAnswer matching + Fisher-Yates shuffle on render
+              - Per-item diagnostic Field Clue (hint) + germane Schema Takeaway (successMsg)
+        ============================================================================ */
+        const levelsData = [
+            {
+                id: 1,
+                stage: "Seed • Foundational Inquiry",
+                title: "1. Seed: Community, Ethics & Truth",
+                icon: "🌱",
+                subject: "Society, Interdependence & Integrity",
+                characterId: "svg-kakapo",
+                questions: [
+                    {
+                        conceptId: 1,
+                        instruction: "Your class investigates why rural towns and busy cities across Aotearoa design very different transport networks. Why does this belong in Social Studies?",
+                        visualEmoji: "🌍",
+                        options: [
+                            "Social Studies examines how people organise societies, share decisions, and interact with local places.",
+                            "Social Studies only records ancient royal timelines and avoids studying modern community challenges.",
+                            "Social Studies focuses purely on measuring road asphalt thickness and testing engine fuel efficiency."
+                        ],
+                        correctAnswer: "Social Studies examines how people organise societies, share decisions, and interact with local places.",
+                        hint: "Focus on the human dimension: which choice explains how people live, govern, and solve shared needs in their places?",
+                        successMsg: "Ka pai! Social Studies helps us understand how communities organise themselves, share resources, and shape the places where they live."
+                    },
+                    {
+                        conceptId: 2,
+                        instruction: "After a heavy storm closes the local bridge, neighbours share generators, check on elders, and clear fallen branches. What defines a strong community here?",
+                        visualEmoji: "🏘️",
+                        options: [
+                            "People connected by shared place or purpose who depend on one another and support collective wellbeing.",
+                            "A collection of houses built on the same road where every household stays completely independent always.",
+                            "A casual group of residents who only message online and never share local responsibilities or resources."
+                        ],
+                        correctAnswer: "People connected by shared place or purpose who depend on one another and support collective wellbeing.",
+                        hint: "Notice what turns nearby residents into a real community during a crisis—shared care and mutual interdependence.",
+                        successMsg: "Tino pai! Communities thrive through whanaungatanga and interdependence, especially when neighbours step up to support one another."
+                    },
+                    {
+                        conceptId: 3,
+                        instruction: "While researching a kura project, you find a brilliant paragraph online and feel tempted to copy it without credit. What helps you decide what is right?",
+                        visualEmoji: "🧭",
+                        options: [
+                            "Personal ethics—the guiding principles of fairness and honesty that shape your choices.",
+                            "Popularity—doing whatever most classmates say is the fastest way to finish before class.",
+                            "Convenience—choosing whichever shortcut produces a tidy poster with the least personal effort."
+                        ],
+                        correctAnswer: "Personal ethics—the guiding principles of fairness and honesty that shape your choices.",
+                        hint: "Think about the internal compass you rely on when deciding between an easy shortcut and a principled choice.",
+                        successMsg: "Ka pai! Ethics are the moral principles that guide us to act fairly and respect other people's work and rights."
+                    },
+                    {
+                        conceptId: 4,
+                        instruction: "At an inter-school sports tournament, the referee accidentally awards your team an extra point that decides the match. Which response shows true moral integrity?",
+                        visualEmoji: "🌟",
+                        options: [
+                            "Honestly alerting the referee to the scoring error, upholding fairness even when it costs your team.",
+                            "Staying silent because noticing scoring mistakes is strictly the referee's job during every sports match.",
+                            "Waiting until after the trophy ceremony to mention the mistake quietly so teammates feel proud first."
+                        ],
+                        correctAnswer: "Honestly alerting the referee to the scoring error, upholding fairness even when it costs your team.",
+                        hint: "Integrity means holding to your values when nobody else notices and when doing the right thing has a real cost.",
+                        successMsg: "Tino pai! Moral integrity means choosing honesty and fairness even when an unfair advantage would benefit you."
+                    },
+                    {
+                        conceptId: 5,
+                        instruction: "A student committee treasurer accidentally misplaces twenty dollars from a fundraiser and considers hiding the shortfall. Why is telling the truth essential for society?",
+                        visualEmoji: "🤝",
+                        options: [
+                            "Honesty builds lasting social trust so groups can rely on one another and fix mistakes together.",
+                            "Telling the truth guarantees that nobody will ever feel disappointed or ask follow-up questions.",
+                            "Honesty mainly matters for adults handling bank loans and rarely affects small school committees."
+                        ],
+                        correctAnswer: "Honesty builds lasting social trust so groups can rely on one another and fix mistakes together.",
+                        hint: "Consider what holds a team or community together over time when people share money, plans, or promises.",
+                        successMsg: "Ka pai! Truthfulness sustains social trust—without trust, communities struggle to cooperate or solve problems cleanly."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                stage: "Seed • Foundational Inquiry",
+                title: "2. Seed: Rules, Justice & Peace",
+                icon: "⚖️",
+                subject: "Fairness, Authority & Peacemaking",
+                characterId: "svg-kekeno",
+                questions: [
+                    {
+                        conceptId: 6,
+                        instruction: "Your local skatepark adds clear safety rules about taking turns on the bowl and wearing helmets. Why do shared spaces rely on clear rules?",
+                        visualEmoji: "🛹",
+                        options: [
+                            "Clear rules protect everyone's safety and give all riders a fair, predictable chance to join in.",
+                            "Rules exist mainly to stop experienced riders from practising advanced tricks in public parks.",
+                            "Rules are written to give park wardens quick excuses to close spaces whenever crowds grow busy."
+                        ],
+                        correctAnswer: "Clear rules protect everyone's safety and give all riders a fair, predictable chance to join in.",
+                        hint: "Think about how shared rules balance personal enjoyment with keeping every user safe and included.",
+                        successMsg: "Ka pai! Fair rules create predictable, safe environments so everyone can enjoy shared community spaces."
+                    },
+                    {
+                        conceptId: 7,
+                        instruction: "Before a class trip to a coastal reserve, teachers and kaitiaki rangers set strict track boundaries. Why are they trusted to make those rules?",
+                        visualEmoji: "🧑‍🏫",
+                        options: [
+                            "They carry duty of care and expertise to protect both student safety and fragile native habitats.",
+                            "Adults automatically own public beaches and can invent fresh rules purely for personal convenience.",
+                            "Rangers set strict track boundaries mainly so visiting classes finish their field notes much faster."
+                        ],
+                        correctAnswer: "They carry duty of care and expertise to protect both student safety and fragile native habitats.",
+                        hint: "Look for the combination of responsibility and specialist knowledge behind legitimate safety rules.",
+                        successMsg: "Tino pai! Legitimate rule-makers act with duty of care, using knowledge to safeguard people and ecosystems."
+                    },
+                    {
+                        conceptId: 8,
+                        instruction: "Two students break the exact same science lab safety rule, yet one receives a consequence while the popular student is excused. What principle was violated?",
+                        visualEmoji: "⚖️",
+                        options: [
+                            "Justice—the principle that rules and decisions must be applied fairly and impartially to everyone.",
+                            "Popularity—the idea that well-known students deserve lighter penalties to keep classroom morale high.",
+                            "Speed—the goal of resolving classroom safety incidents as rapidly as possible without checking facts."
+                        ],
+                        correctAnswer: "Justice—the principle that rules and decisions must be applied fairly and impartially to everyone.",
+                        hint: "Notice the double standard: which civic concept insists that fairness applies equally without favouritism?",
+                        successMsg: "Ka pai! Impartial justice means standards apply fairly to everyone, never changing based on status or favouritism."
+                    },
+                    {
+                        conceptId: 9,
+                        instruction: "Your kura receives six new robotics kits for thirty students across three rooms. Which sharing plan best demonstrates the starting point of fairness?",
+                        visualEmoji: "🤖",
+                        options: [
+                            "Creating a transparent rotation timetable so every class gets equal hands-on time with the kits.",
+                            "Giving all six kits permanently to the first class that asked so every piece stays in one room.",
+                            "Locking the robotics kits inside a glass display cabinet so nobody accidentally wears down parts."
+                        ],
+                        correctAnswer: "Creating a transparent rotation timetable so every class gets equal hands-on time with the kits.",
+                        hint: "Fairness starts with equitable access—which option ensures scarce resources benefit every learner openly?",
+                        successMsg: "Tino pai! Transparent, fair access ensures shared resources strengthen learning for the whole community."
+                    },
+                    {
+                        conceptId: 10,
+                        instruction: "A heated argument breaks out over a disputed handball call at lunchtime, and bystanders start shouting. Which action shows the skill of a true peacemaker?",
+                        visualEmoji: "🕊️",
+                        options: [
+                            "Pausing the match calmly, letting both sides explain what they saw, and suggesting a fair replay.",
+                            "Shouting louder than both players so everyone stops arguing quickly and walks away from the court.",
+                            "Immediately siding with your closest friend so the match can restart without wasting lunchtime play."
+                        ],
+                        correctAnswer: "Pausing the match calmly, letting both sides explain what they saw, and suggesting a fair replay.",
+                        hint: "A peacemaker lowers emotional heat and listens to every perspective before guiding people toward a fair solution.",
+                        successMsg: "Ka pai! Peacemakers de-escalate conflict through calm listening and fair mediation rather than force or bias."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                stage: "Sprout • Cause & Effect",
+                title: "3. Sprout: Teamwork & Voting",
+                icon: "🗳️",
+                subject: "Collaboration, Restoration & Democracy",
+                characterId: "svg-kiwi",
+                questions: [
+                    {
+                        conceptId: 11,
+                        instruction: "Your Year 7 class plans a native tree-planting morning along a muddy stream bank. Why does organised teamwork outperform everyone working independently?",
+                        visualEmoji: "🌿",
+                        options: [
+                            "Dividing clear roles lets different strengths combine, achieving bigger community goals safely.",
+                            "Working in a large group guarantees that only two or three people do the heavy digging tasks.",
+                            "Teamwork removes the need for careful planning because everyone simply improvises on the spot."
+                        ],
+                        correctAnswer: "Dividing clear roles lets different strengths combine, achieving bigger community goals safely.",
+                        hint: "Think about how coordinating complementary skills multiplies what a group can achieve together.",
+                        successMsg: "Ka pai! Coordinated collective action lets communities tackle big projects that no single person could finish alone."
+                    },
+                    {
+                        conceptId: 12,
+                        instruction: "While rushing through a shared mural project, you accidentally spill paint across a classmate's detailed section. Which response repairs trust most effectively?",
+                        visualEmoji: "❤️‍🩹",
+                        options: [
+                            "Taking honest responsibility, offering a sincere apology, and helping repaint the damaged area.",
+                            "Quietly covering the spill with bright paint and hoping your classmate simply does not notice it.",
+                            "Saying sorry rapidly while insisting the paint pot had been placed in a careless spot beforehand."
+                        ],
+                        correctAnswer: "Taking honest responsibility, offering a sincere apology, and helping repaint the damaged area.",
+                        hint: "Real accountability combines owning your mistake honestly with practical action to make things right.",
+                        successMsg: "Tino pai! Sincere apologies paired with restorative action heal relationships and rebuild group trust."
+                    },
+                    {
+                        conceptId: 13,
+                        instruction: "A teammate genuinely apologises for forgetting their slides before your group talk and stays late to fix them. Why does forgiveness strengthen a team?",
+                        visualEmoji: "🎈",
+                        options: [
+                            "Forgiveness releases lingering resentment so the team can learn and collaborate smoothly again.",
+                            "Forgiveness means pretending the error never happened and never planning backup checks again.",
+                            "Forgiveness requires you to complete every future slide so your teammate never feels pressured."
+                        ],
+                        correctAnswer: "Forgiveness releases lingering resentment so the team can learn and collaborate smoothly again.",
+                        hint: "Consider how holding a grudge affects future cooperation compared with letting go once someone takes responsibility.",
+                        successMsg: "Ka pai! Forgiveness restores working harmony while still allowing a group to learn wiser habits for next time."
+                    },
+                    {
+                        conceptId: 14,
+                        instruction: "Residents in your town disagree on whether council funds should upgrade the public pool or expand bike lanes. What civic process resolves these competing choices?",
+                        visualEmoji: "🗣️",
+                        options: [
+                            "Politics—the process communities use to debate priorities and decide how to share public funds.",
+                            "Private chance—flipping a coin behind closed doors so residents never need to debate trade-offs.",
+                            "Advertising—whichever group prints the brightest street posters automatically wins public funds."
+                        ],
+                        correctAnswer: "Politics—the process communities use to debate priorities and decide how to share public funds.",
+                        hint: "Every community has limited resources and diverse priorities—what name describes how groups negotiate those shared choices?",
+                        successMsg: "Tino pai! At its core, politics is how communities discuss competing needs and make collective decisions."
+                    },
+                    {
+                        conceptId: 15,
+                        instruction: "Your student council must choose one charity for Term 3 fundraising from three strong proposals. Why is holding a school-wide vote a fair decision method?",
+                        visualEmoji: "✋",
+                        options: [
+                            "Voting gives every student an equal voice in shaping a decision that affects the whole school.",
+                            "Voting ensures that the loudest campaigners automatically control decisions for the whole year.",
+                            "Voting removes the need to research any of the three charities before picking a personal choice."
+                        ],
+                        correctAnswer: "Voting gives every student an equal voice in shaping a decision that affects the whole school.",
+                        hint: "Think about what makes a democratic choice legitimate when many people hold equally valid preferences.",
+                        successMsg: "Ka pai! Democratic voting ensures every person's voice counts equally when a community makes a shared decision."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                stage: "Sprout • Cause & Effect",
+                title: "4. Sprout: Leadership & Laws",
+                icon: "🚦",
+                subject: "Majority, Minority & Rule of Law",
+                characterId: "svg-kereru",
+                questions: [
+                    {
+                        conceptId: 16,
+                        instruction: "In a class vote on the end-of-year trip, 19 students choose the museum while 11 choose the wildlife sanctuary. What democratic principle selects the museum?",
+                        visualEmoji: "🙌",
+                        options: [
+                            "Majority rule—when the option backed by more than half of voters guides the group's decision.",
+                            "Unanimous consent—requiring every single voter in the room to agree before any plan proceeds.",
+                            "Seniority rule—allowing only the oldest students in the classroom to decide for everyone else."
+                        ],
+                        correctAnswer: "Majority rule—when the option backed by more than half of voters guides the group's decision.",
+                        hint: "Compare 19 votes out of 30 with the concept of having more than half of the group's support.",
+                        successMsg: "Ka pai! Majority rule helps groups move forward decisively when more than half of voters support a choice."
+                    },
+                    {
+                        conceptId: 17,
+                        instruction: "After the museum wins the majority vote, the 11 students who wanted wildlife studies feel unheard. How does a healthy democracy respect the minority?",
+                        visualEmoji: "🤗",
+                        options: [
+                            "Protecting their voice and including their interests, such as booking the museum's wildlife wing.",
+                            "Asking the smaller group to leave the class committee since their preferred option lost the vote.",
+                            "Overturning the fair ballot altogether so the smaller group automatically wins every single vote."
+                        ],
+                        correctAnswer: "Protecting their voice and including their interests, such as booking the museum's wildlife wing.",
+                        hint: "A strong democracy pairs majority decisions with minority inclusion—look for the option that respects both.",
+                        successMsg: "Tino pai! Protecting minority rights ensures losing one vote never means losing belonging or respect."
+                    },
+                    {
+                        conceptId: 18,
+                        instruction: "Two students run for sports captain: one listens to shy players and organises drills, while the other simply orders teammates around. What marks an effective leader?",
+                        visualEmoji: "🧭",
+                        options: [
+                            "Servant leadership—listening carefully, lifting others up, and guiding the team to shared goals.",
+                            "Authoritarian control—making every single call alone so teammates never question captain plans.",
+                            "Hands-off popularity—avoiding every difficult decision so nobody ever feels pushed to improve."
+                        ],
+                        correctAnswer: "Servant leadership—listening carefully, lifting others up, and guiding the team to shared goals.",
+                        hint: "Consider whether strong leadership is about bossing people around or lifting the whole team's capability.",
+                        successMsg: "Ka pai! Effective leaders serve their team by listening, building trust, and helping every member contribute."
+                    },
+                    {
+                        conceptId: 19,
+                        instruction: "Aotearoa enforces national speed limits near schools and requires seatbelts in every car. How do laws differ from casual playground rules?",
+                        visualEmoji: "🚦",
+                        options: [
+                            "Laws are formal, binding rules passed by Parliament to protect public safety across society.",
+                            "Laws are optional guidelines that drivers only follow when police patrol cars appear nearby.",
+                            "Laws are informal traditions that each local street rewrites differently every single weekend."
+                        ],
+                        correctAnswer: "Laws are formal, binding rules passed by Parliament to protect public safety across society.",
+                        hint: "Think about who creates national laws and why they apply consistently to every citizen.",
+                        successMsg: "Tino pai! The rule of law creates consistent, binding protections that keep communities safe and orderly."
+                    },
+                    {
+                        conceptId: 20,
+                        instruction: "A teenager spray-paints graffiti across a community library wall and is caught. Which consequence best reflects restorative justice in Aotearoa?",
+                        visualEmoji: "🛠️",
+                        options: [
+                            "Meeting affected community members, helping repaint the wall, and repairing the harm caused.",
+                            "Ignoring the wall damage completely so the young person avoids feeling awkward near neighbours.",
+                            "Banning the teenager from borrowing library books forever without asking them to fix the wall."
+                        ],
+                        correctAnswer: "Meeting affected community members, helping repaint the wall, and repairing the harm caused.",
+                        hint: "Restorative justice focuses on accountability and repairing real harm rather than simply walking away or punishing blindly.",
+                        successMsg: "Ka pai! Restorative consequences hold people accountable while actively repairing harm to the community."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                stage: "Sprout • Cause & Effect",
+                title: "5. Sprout: Rights, Respect & Mana",
+                icon: "🌈",
+                subject: "Judiciary, Human Rights & Diversity",
+                characterId: "svg-kea",
+                questions: [
+                    {
+                        conceptId: 21,
+                        instruction: "Two businesses disagree fiercely over a water-use agreement and cannot settle it themselves. Why does society rely on an independent judge to decide?",
+                        visualEmoji: "👩‍⚖️",
+                        options: [
+                            "An independent judge weighs evidence impartially against the law without favouring either side.",
+                            "A judge automatically supports whichever business employs more staff or hires pricier lawyers.",
+                            "Judges decide legal outcomes by counting whichever side gathers the most social media support."
+                        ],
+                        correctAnswer: "An independent judge weighs evidence impartially against the law without favouring either side.",
+                        hint: "Why is judicial independence essential when powerful parties have a serious legal dispute?",
+                        successMsg: "Ka pai! Independent courts protect fairness by deciding disputes based on evidence and law, never personal bias."
+                    },
+                    {
+                        conceptId: 22,
+                        instruction: "Under the UN Convention on the Rights of the Child, every young person in Aotearoa has rights to education, safety, and healthcare. What is a human right?",
+                        visualEmoji: "🍎",
+                        options: [
+                            "A core entitlement every person holds simply by being human, essential for dignity and safety.",
+                            "A luxury reward that young people earn only after scoring top marks in every school subject.",
+                            "A personal wish list that guarantees every child receives any expensive gadget they ask for."
+                        ],
+                        correctAnswer: "A core entitlement every person holds simply by being human, essential for dignity and safety.",
+                        hint: "Distinguish between basic necessities owed to every human being and optional wants or prizes.",
+                        successMsg: "Tino pai! Human rights protect the core essentials—safety, learning, voice, and dignity—for every person."
+                    },
+                    {
+                        conceptId: 23,
+                        instruction: "You have the right to learn in a calm, respectful classroom at kura. What civic responsibility directly pairs with that right?",
+                        visualEmoji: "🧺",
+                        options: [
+                            "Respecting classmates' focus, caring for shared gear, and helping keep the room welcoming.",
+                            "Expecting teachers to handle every single task while students care only about their own work.",
+                            "Scolding classmates harshly whenever anyone makes a small noise during collaborative projects."
+                        ],
+                        correctAnswer: "Respecting classmates' focus, caring for shared gear, and helping keep the room welcoming.",
+                        hint: "Every right we enjoy works best when we uphold the matching duty that protects that same right for others.",
+                        successMsg: "Ka pai! Rights and responsibilities work hand in hand—my duties help protect everyone else's rights."
+                    },
+                    {
+                        conceptId: 24,
+                        instruction: "Your school design team brings together students with varied cultural backgrounds, neurodivergent thinkers, and distinct hobbies. Why does diversity strengthen group problem-solving?",
+                        visualEmoji: "🎨",
+                        options: [
+                            "Varied life experiences spark creative ideas and help teams spot blind spots others might miss.",
+                            "Diverse groups automatically agree faster because every student already holds identical views.",
+                            "Diversity helps mainly in visual art classes and rarely improves science or community projects."
+                        ],
+                        correctAnswer: "Varied life experiences spark creative ideas and help teams spot blind spots others might miss.",
+                        hint: "Think about what happens when varied perspectives examine the same community challenge from multiple angles.",
+                        successMsg: "Tino pai! Diverse perspectives enrich thinking, broaden empathy, and produce wiser solutions for everyone."
+                    },
+                    {
+                        conceptId: 25,
+                        instruction: "A new student arrives from overseas with an unfamiliar accent and traditional lunchbox foods. How do you uphold their mana and show genuine respect?",
+                        visualEmoji: "👑",
+                        options: [
+                            "Welcoming them warmly, learning their name carefully, and showing genuine interest in their culture.",
+                            "Avoiding them at lunchtime so you do not mispronounce their name or ask slightly awkward questions.",
+                            "Teasing them lightly about their lunch so they quickly copy the exact same foods as everyone else."
+                        ],
+                        correctAnswer: "Welcoming them warmly, learning their name carefully, and showing genuine interest in their culture.",
+                        hint: "Respect honours each person's identity and dignity—which action practices real manaakitanga?",
+                        successMsg: "Ka pai! Treating others with respect and manaakitanga uplifts their mana and creates true belonging."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                stage: "Sprout • Cause & Effect",
+                title: "6. Sprout: Cultures & Civic Duty",
+                icon: "🧩",
+                subject: "Multiculturalism, Cohesion & Empathy",
+                characterId: "svg-whio",
+                questions: [
+                    {
+                        conceptId: 26,
+                        instruction: "At your town's Matariki and Lunar New Year festivals, families celebrate Māori, Pasifika, Asian, and European heritage side by side. What does multicultural mean?",
+                        visualEmoji: "🌏",
+                        options: [
+                            "A society where diverse cultural traditions are respected, celebrated, and sustained together.",
+                            "A policy asking newcomers to drop home languages so everyone shares one identical tradition.",
+                            "A single annual festival held downtown while everyday schools ignore local cultural heritage."
+                        ],
+                        correctAnswer: "A society where diverse cultural traditions are respected, celebrated, and sustained together.",
+                        hint: "Look at the prefix 'multi'—does multiculturalism erase differences or value many living traditions together?",
+                        successMsg: "Ka pai! A thriving multicultural Aotearoa honours tangata whenua while valuing the diverse cultures calling it home."
+                    },
+                    {
+                        conceptId: 27,
+                        instruction: "Residents from many different faiths and backgrounds volunteer together to rebuild a flood-damaged community hall. What civic quality does this demonstrate?",
+                        visualEmoji: "🧩",
+                        options: [
+                            "Social cohesion—the mutual trust and shared belonging that unites diverse groups peacefully.",
+                            "Social isolation—keeping each cultural neighbourhood strictly apart so groups never interact.",
+                            "Economic rivalry—competing local groups trying to outspend neighbours on separate buildings."
+                        ],
+                        correctAnswer: "Social cohesion—the mutual trust and shared belonging that unites diverse groups peacefully.",
+                        hint: "Think of puzzle pieces fitting securely together: what term describes strong bonds of trust across diverse groups?",
+                        successMsg: "Tino pai! Social cohesion weaves diverse people into a resilient, trusting, and peaceful community."
+                    },
+                    {
+                        conceptId: 28,
+                        instruction: "During a coastal cyclone warning, Civil Defence, firefighters, nurses, and volunteer coastguards coordinate evacuations. What role do public service workers play?",
+                        visualEmoji: "🚒",
+                        options: [
+                            "They safeguard public health, safety, and vital infrastructure so the whole community stays secure.",
+                            "They operate private services that assist only households who pay an emergency fee beforehand.",
+                            "They replace the need for families to prepare emergency supplies or look out for elderly neighbours."
+                        ],
+                        correctAnswer: "They safeguard public health, safety, and vital infrastructure so the whole community stays secure.",
+                        hint: "Consider why society funds emergency and health services to protect everyone equally during crises.",
+                        successMsg: "Ka pai! Public service helpers form a vital safety net that protects every member of society."
+                    },
+                    {
+                        conceptId: 29,
+                        instruction: "Your class notices stormwater drains near the estuary are clogged with plastic wrappers and organises a weekend clean-up. What civic concept are you practising?",
+                        visualEmoji: "♻️",
+                        options: [
+                            "Civic duty and kaitiakitanga—taking active care of shared community spaces and local waterways.",
+                            "Bystander waiting—assuming only paid council contractors should ever pick up litter in public.",
+                            "Narrow self-interest—clearing only the drain beside your own driveway while ignoring the estuary."
+                        ],
+                        correctAnswer: "Civic duty and kaitiakitanga—taking active care of shared community spaces and local waterways.",
+                        hint: "Even before you can vote, young citizens can strengthen their community through purposeful action.",
+                        successMsg: "Tino pai! Civic duty means young people actively care for shared spaces and protect Papatūānuku."
+                    },
+                    {
+                        conceptId: 30,
+                        instruction: "Elderly kaumātua and young skaters both want improvements to the local reserve. What is the strongest first step toward understanding both neighbours?",
+                        visualEmoji: "👂",
+                        options: [
+                            "Practising active listening—hearing both groups' stories and needs before drafting any park plans.",
+                            "Presenting a finished park blueprint immediately so neither group spends time sharing perspectives.",
+                            "Interviewing only the young skaters because they visit the reserve for more hours after school."
+                        ],
+                        correctAnswer: "Practising active listening—hearing both groups' stories and needs before drafting any park plans.",
+                        hint: "Before designing any compromise, how do civic leaders uncover what truly matters to different generations?",
+                        successMsg: "Ka pai! Active listening builds empathy and uncovers shared needs that lead to smarter community spaces."
+                    }
+                ]
+            },
+            {
+                id: 7,
+                stage: "Stem • Systems & Trade-offs",
+                title: "7. Stem: Governance, Taxes & Freedom",
+                icon: "🏛️",
+                subject: "Parliament, Public Goods & Rights",
+                characterId: "svg-tui",
+                questions: [
+                    {
+                        conceptId: 31,
+                        instruction: "Every three years, eligible citizens in Aotearoa vote to elect representatives to Parliament. What is the central role of a democratic Government?",
+                        visualEmoji: "🏛️",
+                        options: [
+                            "Passing fair laws, funding public services like hospitals, and representing citizens' shared needs.",
+                            "Controlling every personal hobby, friendship, and daily household routine across the entire nation.",
+                            "Operating private commercial ventures solely to boost the personal wealth of elected cabinet MPs."
+                        ],
+                        correctAnswer: "Passing fair laws, funding public services like hospitals, and representing citizens' shared needs.",
+                        hint: "Think about the difference between serving public needs under democratic accountability versus controlling private life.",
+                        successMsg: "Ka pai! Democratic governments exist to pass fair laws, fund vital public services, and answer to the people."
+                    },
+                    {
+                        conceptId: 32,
+                        instruction: "Across Aotearoa, a town's Mayor and the country's Prime Minister serve voters in distinct ways. How do their public leadership responsibilities mainly differ?",
+                        visualEmoji: "🎖️",
+                        options: [
+                            "A Mayor leads local council parks and water services, while the Prime Minister leads national policy.",
+                            "A Mayor writes national criminal laws, while the Prime Minister inspects local suburban playgrounds.",
+                            "Neither leader answers to voters after election day because both roles are permanent lifetime posts."
+                        ],
+                        correctAnswer: "A Mayor leads local council parks and water services, while the Prime Minister leads national policy.",
+                        hint: "Compare local town infrastructure (rubbish, water pipes, local parks) with nationwide systems (hospitals, defence, national laws).",
+                        successMsg: "Tino pai! Local councils and central government divide duties so local and national needs are both served."
+                    },
+                    {
+                        conceptId: 33,
+                        instruction: "Your region builds a new public library, upgrades clean water pipes, and funds free childhood healthcare. Where does the shared funding come from?",
+                        visualEmoji: "🪙",
+                        options: [
+                            "Taxes and council rates—pooled contributions from citizens and firms funding shared public services.",
+                            "Voluntary tip jars placed beside supermarket checkouts where shoppers drop spare coins occasionally.",
+                            "Printing unlimited extra banknotes whenever a regional council decides to build a new public bridge."
+                        ],
+                        correctAnswer: "Taxes and council rates—pooled contributions from citizens and firms funding shared public services.",
+                        hint: "Consider how a society pools resources fairly so everyone can access roads, schools, and healthcare.",
+                        successMsg: "Ka pai! Taxes pool community contributions to fund essential infrastructure and services no single family could build alone."
+                    },
+                    {
+                        conceptId: 34,
+                        instruction: "A regional park with walking tracks, native bush, and picnic benches is funded as a public good. What does belonging to the public mean?",
+                        visualEmoji: "🏞️",
+                        options: [
+                            "It remains open for everyone to access and enjoy, paired with a shared civic duty to care for it.",
+                            "Nobody actually owns the land, so visitors may dig up native ferns or leave picnic rubbish behind.",
+                            "Only wealthy rate-payers living on the nearest street are legally permitted to enter the reserve."
+                        ],
+                        correctAnswer: "It remains open for everyone to access and enjoy, paired with a shared civic duty to care for it.",
+                        hint: "Public goods belong to the entire community—think about both open access and collective stewardship.",
+                        successMsg: "Tino pai! Public goods guarantee open access for everyone and depend on shared kaitiakitanga to stay healthy."
+                    },
+                    {
+                        conceptId: 35,
+                        instruction: "In Aotearoa, citizens enjoy freedom of expression to share opinions peacefully. Why does democratic freedom still include clear limits against hate speech or harm?",
+                        visualEmoji: "🦋",
+                        options: [
+                            "One person's personal freedom must never violate another person's safety, dignity, or equal rights.",
+                            "True freedom means saying or doing absolutely anything you wish regardless of who gets harmed next.",
+                            "Legal limits exist solely so newspapers and journalists never publish criticism of public policies."
+                        ],
+                        correctAnswer: "One person's personal freedom must never violate another person's safety, dignity, or equal rights.",
+                        hint: "Balance personal liberty against collective safety—where does one person's freedom meet another person's rights?",
+                        successMsg: "Ka pai! True freedom is balanced with responsibility so everyone's safety and human rights remain protected."
+                    }
+                ]
+            },
+            {
+                id: 8,
+                stage: "Stem • Systems & Trade-offs",
+                title: "8. Stem: Equity, Debate & Activism",
+                icon: "🪜",
+                subject: "Fairness, Civil Discourse & Action",
+                characterId: "svg-ruru",
+                questions: [
+                    {
+                        conceptId: 36,
+                        instruction: "Every student in Year 7 receives the exact same ten-dollar canteen voucher on sports day, regardless of need. Which fairness concept does this illustrate?",
+                        visualEmoji: "📦",
+                        options: [
+                            "Equality—providing every individual with the exact same resource or identical starting treatment.",
+                            "Equity—adjusting practical support levels according to each family's specific needs and barriers.",
+                            "Exclusivity—restricting canteen vouchers strictly to athletes who finish inside the top three."
+                        ],
+                        correctAnswer: "Equality—providing every individual with the exact same resource or identical starting treatment.",
+                        hint: "Notice that everyone received the identical amount—which term means 'same treatment for all'?",
+                        successMsg: "Ka pai! Equality gives everyone the exact same resource, which works well when everyone starts from the same place."
+                    },
+                    {
+                        conceptId: 37,
+                        instruction: "Your kura plans an overnight camp, and several whānau cannot afford fees or warm gear. Which funding plan best demonstrates equity rather than simple equality?",
+                        visualEmoji: "🪜",
+                        options: [
+                            "Using a community grant to cover fees and loan gear for families needing help so every child goes.",
+                            "Giving every student an identical ten-dollar discount even if several families still cannot attend.",
+                            "Cancelling the entire overnight camp so nobody feels awkward about differing household budgets."
+                        ],
+                        correctAnswer: "Using a community grant to cover fees and loan gear for families needing help so every child goes.",
+                        hint: "Compare giving everyone the identical discount with removing specific barriers so every learner reaches the same opportunity.",
+                        successMsg: "Tino pai! Equity allocates support according to real need so financial or physical barriers never exclude anyone."
+                    },
+                    {
+                        conceptId: 38,
+                        instruction: "Your class holds a formal debate on whether schools should ban single-use plastic wrappers in lunchboxes. What makes a civic debate constructive and respectful?",
+                        visualEmoji: "💬",
+                        options: [
+                            "Challenging ideas using clear evidence and calm logic while respecting the speaker as a person.",
+                            "Mocking the other team's lunch habits and talking over their points so your side sounds louder.",
+                            "Refusing to examine any opposing evidence because adjusting your viewpoint looks like weakness."
+                        ],
+                        correctAnswer: "Challenging ideas using clear evidence and calm logic while respecting the speaker as a person.",
+                        hint: "In strong civic discourse, separate critiquing an argument from attacking the person making it.",
+                        successMsg: "Ka pai! Constructive debate tests ideas with evidence and respect, helping communities arrive at stronger policies."
+                    },
+                    {
+                        conceptId: 39,
+                        instruction: "Half the youth council wants a quiet study lounge while the other half wants a music room in one shared hall. Which solution is a compromise?",
+                        visualEmoji: "🤜🤛",
+                        options: [
+                            "Adding acoustic dividers and a fair shared timetable so both study and music groups gain space.",
+                            "Awarding the entire hall permanently to the music group while sending study students outdoors.",
+                            "Leaving the shared hall locked all term until one side completely abandons its original proposal."
+                        ],
+                        correctAnswer: "Adding acoustic dividers and a fair shared timetable so both study and music groups gain space.",
+                        hint: "A strong compromise requires thoughtful give-and-take so core needs on both sides are genuinely met.",
+                        successMsg: "Tino pai! Principled compromise bridges competing needs so both groups share ownership of the outcome."
+                    },
+                    {
+                        conceptId: 40,
+                        instruction: "Students notice a dangerous, unmarked pedestrian crossing outside their kura where cars speed past daily. Which action models peaceful civic activism?",
+                        visualEmoji: "📢",
+                        options: [
+                            "Gathering traffic safety data, starting a petition, and presenting a clear proposal to council.",
+                            "Complaining privately with friends at lunch while assuming young people cannot sway decisions.",
+                            "Blocking peak-hour traffic on the street without notifying teachers, parents, or local police."
+                        ],
+                        correctAnswer: "Gathering traffic safety data, starting a petition, and presenting a clear proposal to council.",
+                        hint: "Effective activism combines courage, solid evidence, and organised civic channels to create real change.",
+                        successMsg: "Ka pai! Peaceful activism uses evidence, collective voice, and democratic pathways to fix injustice and protect people."
+                    }
+                ]
+            },
+            {
+                id: 9,
+                stage: "Stem • Systems & Trade-offs",
+                title: "9. Stem: Poverty, Te Tiriti & Harmony",
+                icon: "📜",
+                subject: "Dignity, Partnership & Kotahitanga",
+                characterId: "svg-takahe",
+                questions: [
+                    {
+                        conceptId: 41,
+                        instruction: "In Aotearoa, some families struggle to afford warm housing, nutritious kai, and winter heating despite working hard. What does understanding poverty reveal?",
+                        visualEmoji: "🏠",
+                        options: [
+                            "Poverty is a shortage of essentials often driven by systemic barriers like housing and low pay.",
+                            "Poverty occurs purely because adults decide not to work hard or prefer living in chilly homes.",
+                            "Poverty exists solely in distant overseas nations and never affects communities inside Aotearoa."
+                        ],
+                        correctAnswer: "Poverty is a shortage of essentials often driven by systemic barriers like housing and low pay.",
+                        hint: "Look beyond personal stereotypes to the real economic and housing barriers that make essentials unaffordable.",
+                        successMsg: "Ka pai! Understanding systemic causes of poverty builds compassion and drives fairer social solutions."
+                    },
+                    {
+                        conceptId: 42,
+                        instruction: "Your kura runs a winter food-pantry drive to support local whānau facing rising living costs. How should community charity be organised to uphold dignity?",
+                        visualEmoji: "💝",
+                        options: [
+                            "Partnering with local hubs to offer fresh, chosen essentials respectfully without stigma or shame.",
+                            "Donating expired pantry tins from back cupboards because recipients should feel grateful for items.",
+                            "Posting close-up photos of families collecting food parcels online so donors receive public praise."
+                        ],
+                        correctAnswer: "Partnering with local hubs to offer fresh, chosen essentials respectfully without stigma or shame.",
+                        hint: "True generosity protects the mana and privacy of the people receiving support.",
+                        successMsg: "Tino pai! Dignified charity practises manaakitanga—lifting neighbours up with quality, choice, and respect."
+                    },
+                    {
+                        conceptId: 43,
+                        instruction: "Throughout world history, nations and indigenous peoples have signed formal treaties to end conflict or share governance. What makes a treaty different from a casual promise?",
+                        visualEmoji: "📜",
+                        options: [
+                            "A treaty is a formal written covenant setting lasting rights, duties, and bonds between peoples.",
+                            "A treaty is a brief informal handshake that either party may cancel whenever plans feel awkward.",
+                            "A treaty is simply a friendly tourist leaflet listing welcoming customs between neighbouring towns."
+                        ],
+                        correctAnswer: "A treaty is a formal written covenant setting lasting rights, duties, and bonds between peoples.",
+                        hint: "Think about the legal and moral weight of a formal written covenant agreed between sovereign groups.",
+                        successMsg: "Ka pai! A treaty establishes enduring legal and moral commitments designed to guide peaceful coexistence."
+                    },
+                    {
+                        conceptId: 44,
+                        instruction: "A regional council plans a new coastal walkway near a historic marae and mahinga kai site. How does the council genuinely honour Te Tiriti o Waitangi?",
+                        visualEmoji: "🌿",
+                        options: [
+                            "Partnering early with mana whenua in decisions to protect taonga and shared interests from start.",
+                            "Completing the entire walkway blueprint first and emailing a finished copy to iwi as a courtesy.",
+                            "Running an online poll for overseas tourists alone since visitors walk the coastal track often."
+                        ],
+                        correctAnswer: "Partnering early with mana whenua in decisions to protect taonga and shared interests from start.",
+                        hint: "Te Tiriti establishes active partnership—consider when mana whenua voices must shape decisions, not just react later.",
+                        successMsg: "Tino pai! Honouring Te Tiriti o Waitangi means genuine partnership, participation, and protection of Māori rights and taonga."
+                    },
+                    {
+                        conceptId: 45,
+                        instruction: "After months of respectful kōrero, local farmers, scientists, and iwi co-design a wetland restoration plan that cleans the river and protects farms. What outcome is this?",
+                        visualEmoji: "🎶",
+                        options: [
+                            "Kotahitanga and social harmony—diverse groups uniting around shared stewardship for mutual good.",
+                            "Strict uniformity—forcing every group to abandon its livelihood so only one viewpoint survives.",
+                            "Endless stalemate—delaying river clean-up forever because different groups hold varied skills."
+                        ],
+                        correctAnswer: "Kotahitanga and social harmony—diverse groups uniting around shared stewardship for mutual good.",
+                        hint: "Like different instruments playing in tune, what happens when distinct groups align around a shared purpose?",
+                        successMsg: "Ka pai! Kotahitanga and harmony happen when diverse groups combine their strengths for the common good."
+                    }
+                ]
+            },
+            {
+                id: 10,
+                stage: "Bloom • Applied Civic Leadership",
+                title: "10. Bloom: The Junior Civic Leader",
+                icon: "👑",
+                subject: "Policy, Courage & Collective Impact",
+                characterId: "svg-piwakawaka",
+                questions: [
+                    {
+                        conceptId: 46,
+                        instruction: "Imagine you are Youth Mayor for a day with one million dollars in the town budget. Which policy best balances long-term community wellbeing?",
+                        visualEmoji: "🏙️",
+                        options: [
+                            "Funding safe school bikeways, solar panels on the community hall, and free youth library clubs.",
+                            "Spending the entire budget on one giant weekend fireworks show so residents cheer for an hour.",
+                            "Upgrading only the footpath beside your own house while leaving bus stops and parks neglected."
+                        ],
+                        correctAnswer: "Funding safe school bikeways, solar panels on the community hall, and free youth library clubs.",
+                        hint: "As a public leader, compare short-lived treats with lasting investments that serve the widest mix of residents.",
+                        successMsg: "Ka pai! Wise public policy invests shared funds into fair, sustainable improvements that benefit generations."
+                    },
+                    {
+                        conceptId: 47,
+                        instruction: "Two sports teams and a kapa haka rōpū all need the school hall during the same rainy lunchtime. How do you mediate this resource conflict fairly?",
+                        visualEmoji: "⏱️",
+                        options: [
+                            "Consulting all three leaders to design a fair rotating roster giving upcoming shows priority.",
+                            "Awarding the hall permanently to whichever club counts the highest number of Year 8 students.",
+                            "Locking the hall doors every wet lunchtime so no group feels treated differently from another."
+                        ],
+                        correctAnswer: "Consulting all three leaders to design a fair rotating roster giving upcoming shows priority.",
+                        hint: "Fair mediation combines transparency, shared input, and practical awareness of urgent needs.",
+                        successMsg: "Tino pai! Collaborative scheduling balances competing needs fairly while respecting upcoming milestones."
+                    },
+                    {
+                        conceptId: 48,
+                        instruction: "You accidentally delete half of your group's shared slideshow the night before an assembly, and blaming a glitch seems tempting. Why does moral courage matter here?",
+                        visualEmoji: "🦁",
+                        options: [
+                            "Owning the error right away lets the team recover history, rebuild together, and keep trust.",
+                            "Blaming the school Wi-Fi avoids awkward feelings and usually makes teammates respect you more.",
+                            "Staying quiet until assembly morning gives everyone less time to worry about missing slides."
+                        ],
+                        correctAnswer: "Owning the error right away lets the team recover history, rebuild together, and keep trust.",
+                        hint: "Think about what happens to both the problem and your teammates' trust when you face a mistake early and honestly.",
+                        successMsg: "Ka pai! Moral courage turns stressful mistakes into moments of accountability, teamwork, and lasting trust."
+                    },
+                    {
+                        conceptId: 49,
+                        instruction: "Across cultures and philosophies worldwide, the Golden Rule teaches reciprocity and empathy. How does this principle guide everyday digital and school citizenship?",
+                        visualEmoji: "✨",
+                        options: [
+                            "Pausing before speaking or posting online to ensure your words treat others with equal dignity.",
+                            "Treating classmates kindly only after they have already completed a helpful favour for you first.",
+                            "Following polite rules face-to-face while assuming anonymous chat comments never truly matter."
+                        ],
+                        correctAnswer: "Pausing before speaking or posting online to ensure your words treat others with equal dignity.",
+                        hint: "Reciprocity applies in every space—including hallways, sports fields, and group chats.",
+                        successMsg: "Tino pai! Empathy and reciprocity anchor ethical citizenship both offline and online."
+                    },
+                    {
+                        conceptId: 50,
+                        instruction: "Some classmates argue that ten-to-twelve-year-olds are too young to make a real civic difference. What does your Kākāpō Social Studies Journey prove?",
+                        visualEmoji: "🦸",
+                        options: [
+                            "Young citizens shape fairer communities today through ethical choices, voice, and joint action.",
+                            "Students must wait until turning eighteen to care about fairness, ecosystems, or town choices.",
+                            "Real social change arrives only from famous politicians and never starts in local school rooms."
+                        ],
+                        correctAnswer: "Young citizens shape fairer communities today through ethical choices, voice, and joint action.",
+                        hint: "Reflect on the civic tools you practised across all ten levels—empathy, kaitiakitanga, debate, and courage.",
+                        successMsg: "Tino Pai Rawa Atu! Your informed voice, ethical choices, and collective action can shape a fairer Aotearoa today."
+                    }
+                ]
+            }
+        ];
+
+        const TOTAL_CONCEPTS = levelsData.reduce((sum, lvl) => sum + lvl.questions.length, 0);
+
+        /* ============================================================================
+           6. UTILITY HELPERS, CONFETTI, SAFE DOM MOUNTING & MASTERY RENDERERS
+        ============================================================================ */
+        function shuffleArray(items) {
+            const copy = [...items];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function mountTemplateSvg(templateId, containerEl, customSvgClass = null) {
+            const tpl = document.getElementById(templateId);
+            if (!tpl || !containerEl) return;
+            containerEl.textContent = '';
+            const fragment = tpl.content.cloneNode(true);
+            if (customSvgClass) {
+                const svg = fragment.querySelector('svg');
+                if (svg) svg.setAttribute('class', customSvgClass);
+            }
+            containerEl.appendChild(fragment);
+        }
+
+        function burstPounamuConfetti(x, y) {
+            const symbols = ['🌿', '⚖️', '🤝', '🕊️', '🌟', '💚', '🏛️', '✨'];
+            for (let i = 0; i < 24; i++) {
+                const particle = document.createElement('div');
+                particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.className = 'particle text-3xl sm:text-4xl drop-shadow-md';
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 75 + Math.random() * 155;
+                particle.style.setProperty('--tx', `calc(-50% + ${Math.cos(angle) * velocity}px)`);
+                particle.style.setProperty('--ty', `calc(-50% + ${Math.sin(angle) * velocity}px)`);
+                particle.style.setProperty('--rot', `${Math.random() * 360}deg`);
+
+                document.body.appendChild(particle);
+                scheduleSafeTimer(() => particle.remove(), 950);
+            }
+        }
+
+        function getLevelMasteryCount(level) {
+            return level.questions.filter((q) => GameState.masteredConcepts.has(q.conceptId)).length;
+        }
+
+        function renderLevelStars(level) {
+            const progressContainer = document.getElementById('level-progress');
+            if (!progressContainer || !level) return;
+            progressContainer.textContent = '';
+            level.questions.forEach((q) => {
+                const isMastered = GameState.masteredConcepts.has(q.conceptId);
+                const star = document.createElement('span');
+                star.textContent = '⭐';
+                star.className = `text-xs sm:text-lg drop-shadow-sm ${
+                    isMastered ? 'star-filled text-amber-400' : 'star-empty text-slate-300'
+                }`;
+                star.setAttribute('aria-label', isMastered ? 'Concept mastered' : 'Concept remaining');
+                progressContainer.appendChild(star);
+            });
+        }
+
+        function hideFeedbackBanner() {
+            const banner = document.getElementById('feedback-banner');
+            const nextRow = document.getElementById('next-brief-row');
+            if (banner) banner.classList.add('hidden');
+            if (nextRow) nextRow.classList.add('hidden');
+            GameState.activeFeedbackText = '';
+        }
+
+        function showFeedbackBanner(type, message, isFinalQuestionInStage = false) {
+            const banner = document.getElementById('feedback-banner');
+            const iconEl = document.getElementById('feedback-icon');
+            const labelEl = document.getElementById('feedback-label');
+            const textEl = document.getElementById('feedback-text');
+            const nextRow = document.getElementById('next-brief-row');
+            const nextBtn = document.getElementById('btn-next-brief');
+            if (!banner || !iconEl || !labelEl || !textEl) return;
+
+            banner.classList.remove(
+                'hidden', 'clue-enter',
+                'bg-amber-50', 'border-amber-300', 'text-amber-950',
+                'bg-emerald-50', 'border-emerald-400', 'text-emerald-950'
+            );
+            void banner.offsetWidth;
+
+            if (type === 'hint') {
+                banner.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-950', 'clue-enter');
+                iconEl.textContent = '🔎';
+                labelEl.textContent = 'Diagnostic Field Clue — Try Again';
+                if (nextRow) nextRow.classList.add('hidden');
+            } else {
+                banner.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-950', 'clue-enter');
+                iconEl.textContent = '💡';
+                labelEl.textContent = 'Germane Schema Takeaway';
+                if (nextRow && nextBtn) {
+                    nextBtn.textContent = isFinalQuestionInStage ? 'Complete Stage 🏆' : 'Next Investigation →';
+                    nextRow.classList.remove('hidden');
+                }
+            }
+
+            textEl.textContent = message;
+            GameState.activeFeedbackText = message;
+        }
+
+        function updateHubControls() {
+            const badge = document.getElementById('hub-progress-badge');
+            const qaIcon = document.getElementById('qa-unlock-icon');
+            const qaLabel = document.getElementById('qa-unlock-label');
+            const qaBtn = document.getElementById('btn-qa-unlock');
+
+            const masteredCount = GameState.masteredConcepts.size;
+            const completedStageCount = GameState.completedLevels.size;
+
+            if (badge) {
+                badge.textContent = `🌿 ${masteredCount}/${TOTAL_CONCEPTS} Concepts • ${completedStageCount}/${levelsData.length} Stages`;
+            }
+
+            if (qaIcon && qaLabel && qaBtn) {
+                if (GameState.qaUnlockedAll) {
+                    qaIcon.textContent = '🔓';
+                    qaLabel.textContent = 'QA Unlock All: ON';
+                    qaBtn.classList.remove('bg-amber-100', 'hover:bg-amber-200', 'border-amber-400', 'text-amber-950');
+                    qaBtn.classList.add('bg-emerald-100', 'hover:bg-emerald-200', 'border-emerald-400', 'text-emerald-950');
+                } else {
+                    qaIcon.textContent = '🔓';
+                    qaLabel.textContent = 'QA Unlock All: OFF';
+                    qaBtn.classList.remove('bg-emerald-100', 'hover:bg-emerald-200', 'border-emerald-400', 'text-emerald-950');
+                    qaBtn.classList.add('bg-amber-100', 'hover:bg-amber-200', 'border-amber-400', 'text-amber-950');
+                }
+            }
+        }
+
+        function renderHub() {
+            updateHubControls();
+            const container = document.getElementById('map-nodes');
+            if (!container) return;
+            container.textContent = '';
+
+            levelsData.forEach((level) => {
+                const isLocked = !GameState.qaUnlockedAll && level.id > GameState.unlockedLevel;
+                const masteredInStage = getLevelMasteryCount(level);
+                const isFullyMastered = masteredInStage === level.questions.length;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `game-btn p-4 sm:p-6 rounded-3xl border-4 border-white text-left flex items-center gap-3.5 sm:gap-5 w-full ${
+                    isLocked
+                        ? 'bg-slate-200/90 level-locked text-slate-400'
+                        : 'bg-white/95 hover:bg-emerald-50 shadow-lg'
+                }`;
+
+                const iconDiv = document.createElement('div');
+                iconDiv.className = 'text-4xl sm:text-5xl drop-shadow-md shrink-0';
+                iconDiv.textContent = isLocked ? '🔒' : level.icon;
+
+                const bodyDiv = document.createElement('div');
+                bodyDiv.className = 'flex-1 min-w-0';
+
+                const metaRow = document.createElement('div');
+                metaRow.className = 'flex flex-wrap items-center gap-1.5 mb-0.5';
+
+                const stagePill = document.createElement('span');
+                stagePill.className = `text-[11px] sm:text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                    isLocked ? 'bg-slate-300 text-slate-500' : 'bg-emerald-100 text-emerald-800'
+                }`;
+                stagePill.textContent = level.stage.split('•')[0].trim();
+                metaRow.appendChild(stagePill);
+
+                if (!isLocked) {
+                    const countPill = document.createElement('span');
+                    countPill.className = isFullyMastered
+                        ? 'text-[11px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300'
+                        : 'text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200';
+                    countPill.textContent = isFullyMastered
+                        ? '⭐ 5/5 Mastered'
+                        : `${masteredInStage}/${level.questions.length} Briefs`;
+                    metaRow.appendChild(countPill);
+                }
+
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'text-lg sm:text-2xl text-slate-800 truncate serif-heading';
+                titleDiv.textContent = level.title;
+
+                const subjectDiv = document.createElement('div');
+                subjectDiv.className = `text-xs sm:text-sm font-bold tracking-wide mt-0.5 ${isLocked ? 'text-slate-400' : 'text-teal-700'}`;
+                subjectDiv.textContent = isLocked ? 'Complete previous stage to unlock' : level.subject;
+
+                bodyDiv.appendChild(metaRow);
+                bodyDiv.appendChild(titleDiv);
+                bodyDiv.appendChild(subjectDiv);
+                btn.appendChild(iconDiv);
+                btn.appendChild(bodyDiv);
+
+                if (!isLocked) {
+                    btn.addEventListener('click', () => {
+                        if (isTouchDragging) return;
+                        loadLevel(level);
+                    });
+                }
+
+                container.appendChild(btn);
+            });
+        }
+
+        function loadLevel(level, isNextQuestion = false) {
+            clearPendingTimers();
+            hideLoadingOverlayImmediate();
+            SpeechEngine.stop();
+
+            GameState.currentLevelObj = level;
+            GameState.currentScreen = 'level';
+            GameState.isTransitioning = false;
+            GameState.hasMasteredCurrentQuestion = false;
+            GameState.hasAdvancedCurrentQuestion = false;
+            hideFeedbackBanner();
+
+            if (!isNextQuestion) {
+                GameState.currentQuestionIndex = 0;
+                document.getElementById('screen-hub').classList.replace('slide-in-right', 'slide-out-left');
+                document.getElementById('screen-level').classList.replace('slide-out-right', 'slide-in-right');
+            }
+
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            renderLevelStars(level);
+
+            const stageBadge = document.getElementById('level-stage-badge');
+            if (stageBadge) {
+                stageBadge.textContent = `${level.title} • Brief #${currentQ.conceptId} (${GameState.currentQuestionIndex + 1} of ${level.questions.length})`;
+            }
+
+            const instructionEl = document.getElementById('level-instruction');
+            if (instructionEl) instructionEl.textContent = currentQ.instruction;
+
+            const visualGlyph = document.getElementById('level-visual-glyph');
+            if (visualGlyph) visualGlyph.textContent = currentQ.visualEmoji;
+
+            const charEl = document.getElementById('level-character');
+            if (charEl) {
+                mountTemplateSvg(level.characterId, charEl);
+                charEl.className = 'animate-float transform scale-90 sm:scale-105 origin-bottom filter drop-shadow-2xl';
+            }
+
+            const optionsContainer = document.getElementById('level-options');
+            optionsContainer.textContent = '';
+
+            // Phase 4: Fisher-Yates shuffle eliminates position bias on every render
+            const shuffledOptions = shuffleArray(currentQ.options);
+
+            const pastelPalettes = [
+                'bg-emerald-50 border-emerald-300 text-emerald-950 hover:bg-emerald-100/80',
+                'bg-teal-50 border-teal-300 text-teal-950 hover:bg-teal-100/80',
+                'bg-amber-50 border-amber-300 text-amber-950 hover:bg-amber-100/80'
+            ];
+
+            shuffledOptions.forEach((opt, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-stretch gap-2 sm:gap-3 w-full';
+
+                const baseClass = `option-answer-btn game-btn ${pastelPalettes[idx % pastelPalettes.length]} font-bold text-base sm:text-xl py-4 px-4 sm:py-5 sm:px-7 rounded-3xl border-4 flex-1 h-auto min-h-[82px] whitespace-normal break-words leading-snug flex items-center justify-center text-center shadow-lg relative overflow-hidden`;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = baseClass;
+                btn.dataset.baseClass = baseClass;
+                btn.dataset.cooldown = 'false';
+
+                const labelSpan = document.createElement('span');
+                labelSpan.className = 'relative z-10';
+                labelSpan.textContent = opt;
+                btn.appendChild(labelSpan);
+
+                btn.addEventListener('click', () => {
+                    if (isTouchDragging || GameState.isTransitioning || GameState.hasMasteredCurrentQuestion) return;
+                    if (btn.dataset.cooldown === 'true') return;
+                    checkAnswer(opt, level, btn);
+                });
+
+                const ttsOptionBtn = document.createElement('button');
+                ttsOptionBtn.type = 'button';
+                ttsOptionBtn.dataset.silentClick = 'true';
+                ttsOptionBtn.className = 'option-tts-btn game-btn bg-sky-100 hover:bg-sky-200 border-sky-300 text-sky-900 rounded-3xl border-4 px-3.5 sm:px-5 flex items-center justify-center text-xl sm:text-2xl shadow-lg shrink-0';
+                ttsOptionBtn.title = 'Listen to this choice (Tap again to stop)';
+                ttsOptionBtn.setAttribute('aria-label', `Listen to option: ${opt}`);
+                ttsOptionBtn.textContent = '🔊';
+                ttsOptionBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (isTouchDragging) return;
+                    SpeechEngine.toggleSpeak(opt, btn, `opt-${currentQ.conceptId}-${idx}`);
+                });
+
+                row.appendChild(btn);
+                row.appendChild(ttsOptionBtn);
+                optionsContainer.appendChild(row);
+            });
+
+            const playArea = document.getElementById('level-playarea');
+            if (playArea) playArea.scrollTop = 0;
+
+            SpeechEngine.speak(currentQ.instruction, document.getElementById('instruction-box'), `prompt-${currentQ.conceptId}`);
+        }
+
+        function advanceToNextBrief() {
+            if (!GameState.hasMasteredCurrentQuestion || GameState.hasAdvancedCurrentQuestion || GameState.isTransitioning) {
+                return;
+            }
+            const level = GameState.currentLevelObj;
+            if (!level || GameState.currentScreen !== 'level') return;
+
+            GameState.hasAdvancedCurrentQuestion = true;
+            GameState.isTransitioning = true;
+            SpeechEngine.stop();
+
+            if (GameState.currentQuestionIndex < level.questions.length - 1) {
+                const loader = document.getElementById('loading-overlay');
+                if (loader) {
+                    loader.classList.remove('hidden');
+                    loader.classList.add('flex', 'pointer-events-auto');
+                    scheduleSafeTimer(() => loader.classList.remove('opacity-0'), 15);
+                }
+
+                scheduleSafeTimer(() => {
+                    if (GameState.currentScreen !== 'level') {
+                        hideLoadingOverlayImmediate();
+                        return;
+                    }
+                    GameState.currentQuestionIndex++;
+                    loadLevel(level, true);
+                }, 480);
+            } else {
+                GameState.completedLevels.add(level.id);
+                if (GameState.unlockedLevel === level.id && level.id < levelsData.length) {
+                    GameState.unlockedLevel++;
+                    if (!GameState.qaUnlockedAll) {
+                        GameState.savedProgressLevel = Math.max(GameState.savedProgressLevel, GameState.unlockedLevel);
+                    }
+                }
+                GameState.isTransitioning = false;
+
+                if (level.id === levelsData.length) {
+                    const modal = document.getElementById('modal-finale');
+                    modal.classList.remove('hidden');
+                    scheduleSafeTimer(() => document.getElementById('finale-box').classList.remove('scale-90'), 15);
+                    SpeechEngine.speak("Tino Pai Rawa Atu! You mastered all 50 Core Social Studies briefs in Kākāpō's Journey!", null, 'finale-celebration');
+                } else {
+                    const modal = document.getElementById('modal-success');
+                    document.getElementById('success-title').textContent = `Ka pai! Stage ${level.id} Complete!`;
+                    document.getElementById('success-msg').textContent = `You mastered "${level.subject}" and unlocked Stage ${level.id + 1}.`;
+                    modal.classList.remove('hidden');
+                    scheduleSafeTimer(() => document.getElementById('success-box').classList.remove('scale-90'), 15);
+                    SpeechEngine.speak(`Ka pai! Stage ${level.id} complete! You mastered ${level.subject}.`, null, `stage-complete-${level.id}`);
+                }
+            }
+        }
+
+        function checkAnswer(selected, level, btnElement) {
+            if (GameState.isTransitioning || GameState.hasMasteredCurrentQuestion) return;
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            const allAnswerButtons = document.getElementById('level-options').querySelectorAll('.option-answer-btn');
+
+            if (selected === currentQ.correctAnswer) {
+                GameState.hasMasteredCurrentQuestion = true;
+                GameState.masteredConcepts.add(currentQ.conceptId);
+                renderLevelStars(level);
+                SoundManager.playSuccess();
+
+                allAnswerButtons.forEach((b) => { b.disabled = true; });
+
+                btnElement.className = "option-answer-btn game-btn bg-emerald-600 border-emerald-700 text-white font-bold text-base sm:text-xl py-4 px-4 sm:py-5 sm:px-7 rounded-3xl border-4 flex-1 scale-[1.02] h-auto min-h-[82px] whitespace-normal break-words leading-snug flex items-center justify-center text-center z-10 transition-transform duration-300 shadow-2xl";
+
+                const rect = btnElement.getBoundingClientRect();
+                burstPounamuConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+                const charEl = document.getElementById('level-character');
+                if (charEl) charEl.classList.replace('animate-float', 'animate-bounce-fast');
+
+                const isFinalInStage = GameState.currentQuestionIndex === level.questions.length - 1;
+                showFeedbackBanner('success', currentQ.successMsg, isFinalInStage);
+
+                // Phase 3: Self-paced germane reflection — speak Schema Takeaway uninterrupted, learner clicks Next Investigation or presses Enter
+                SpeechEngine.speak(currentQ.successMsg, document.getElementById('feedback-banner'), `takeaway-${currentQ.conceptId}`);
+            } else {
+                SoundManager.playError();
+
+                // Phase 7: Double-tap red-lockout prevention using immutable dataset.baseClass + cooldown flag
+                btnElement.dataset.cooldown = 'true';
+                btnElement.className = "option-answer-btn game-btn bg-rose-600 border-rose-700 text-white font-bold text-base sm:text-xl py-4 px-4 sm:py-5 sm:px-7 rounded-3xl border-4 flex-1 h-auto min-h-[82px] whitespace-normal break-words leading-snug flex items-center justify-center text-center shadow-lg";
+
+                scheduleSafeTimer(() => {
+                    if (!GameState.hasMasteredCurrentQuestion && btnElement.dataset.baseClass) {
+                        btnElement.className = btnElement.dataset.baseClass;
+                    }
+                    btnElement.dataset.cooldown = 'false';
+                }, 650);
+
+                const charEl = document.getElementById('level-character');
+                if (charEl) {
+                    charEl.classList.remove('animate-float');
+                    void charEl.offsetWidth;
+                    charEl.classList.add('error-shake');
+                    scheduleSafeTimer(() => {
+                        charEl.classList.remove('error-shake');
+                        charEl.classList.add('animate-float');
+                    }, 420);
+                }
+
+                // Diagnostic Germane Field Clue (Sweller CLT)
+                showFeedbackBanner('hint', currentQ.hint, false);
+                SpeechEngine.speak(`Not quite. Here is a field clue: ${currentQ.hint}`, document.getElementById('feedback-banner'), `clue-${currentQ.conceptId}`);
+            }
+        }
+
+        function returnToHub() {
+            clearPendingTimers();
+            hideLoadingOverlayImmediate();
+            SpeechEngine.stop();
+            GameState.currentScreen = 'hub';
+            GameState.isTransitioning = false;
+            GameState.hasMasteredCurrentQuestion = false;
+            GameState.hasAdvancedCurrentQuestion = false;
+            document.getElementById('screen-level').classList.replace('slide-in-right', 'slide-out-right');
+            document.getElementById('screen-hub').classList.replace('slide-out-left', 'slide-in-right');
+            renderHub();
+        }
+
+        function closeAllModals() {
+            SpeechEngine.stop();
+            const modalConfigs = [
+                { modalId: 'modal-educator', boxId: 'educator-box' },
+                { modalId: 'modal-success', boxId: 'success-box' },
+                { modalId: 'modal-finale', boxId: 'finale-box' }
+            ];
+            modalConfigs.forEach(({ modalId, boxId }) => {
+                const modal = document.getElementById(modalId);
+                const box = document.getElementById(boxId);
+                if (modal && !modal.classList.contains('hidden')) {
+                    if (box) box.classList.add('scale-90');
+                    scheduleSafeTimer(() => modal.classList.add('hidden'), 180);
+                }
+            });
+        }
+
+        function restartJourneyAndResetQa() {
+            clearPendingTimers();
+            hideLoadingOverlayImmediate();
+            SpeechEngine.stop();
+            GameState.unlockedLevel = 1;
+            GameState.savedProgressLevel = 1;
+            GameState.qaUnlockedAll = false;
+            GameState.completedLevels.clear();
+            GameState.masteredConcepts.clear();
+            GameState.hasMasteredCurrentQuestion = false;
+            GameState.hasAdvancedCurrentQuestion = false;
+            GameState.isTransitioning = false;
+            closeAllModals();
+            if (GameState.currentScreen !== 'hub') {
+                returnToHub();
+            } else {
+                renderHub();
+            }
+        }
+
+        /* ============================================================================
+           7. SINGLE-BOUND WINDOW ONLOAD INITIALISATION & KEYBOARD ACCESSIBILITY
+        ============================================================================ */
+        window.onload = () => {
+            // Mount Flagship Kākāpō SVG on Hub Badge and Finale Modal via safe cloneNode(true)
+            mountTemplateSvg('svg-kakapo', document.getElementById('hub-kakapo-badge'), 'w-16 h-16 sm:w-24 sm:h-24 drop-shadow-xl');
+            mountTemplateSvg('svg-kakapo', document.getElementById('finale-kakapo'), 'w-28 h-28 sm:w-40 sm:h-40 drop-shadow-2xl');
+
+            SpeechEngine.loadVoices();
+            scheduleSafeTimer(() => SpeechEngine.loadVoices(), 350);
+
+            document.getElementById('btn-qa-unlock')?.addEventListener('click', () => {
+                if (!GameState.qaUnlockedAll) {
+                    GameState.savedProgressLevel = GameState.unlockedLevel;
+                    GameState.qaUnlockedAll = true;
+                } else {
+                    GameState.qaUnlockedAll = false;
+                    GameState.unlockedLevel = Math.max(GameState.savedProgressLevel, GameState.completedLevels.size + 1);
+                    if (GameState.unlockedLevel > levelsData.length) GameState.unlockedLevel = levelsData.length;
+                }
+                renderHub();
+            });
+
+            document.getElementById('btn-reset-hub')?.addEventListener('click', () => {
+                restartJourneyAndResetQa();
+            });
+
+            // Permanently unblocked Atlas Back navigation
+            document.getElementById('btn-back')?.addEventListener('click', () => {
+                returnToHub();
+            });
+
+            document.getElementById('btn-next-brief')?.addEventListener('click', () => {
+                advanceToNextBrief();
+            });
+
+            document.getElementById('btn-listen-feedback')?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!GameState.activeFeedbackText) return;
+                SpeechEngine.toggleSpeak(
+                    GameState.activeFeedbackText,
+                    document.getElementById('feedback-banner'),
+                    `feedback-${GameState.currentLevelObj?.id}-${GameState.currentQuestionIndex}`
+                );
+            });
+
+            document.getElementById('btn-next')?.addEventListener('click', () => {
+                closeAllModals();
+                returnToHub();
+            });
+
+            document.getElementById('btn-restart')?.addEventListener('click', () => {
+                restartJourneyAndResetQa();
+            });
+
+            document.getElementById('btn-speech')?.addEventListener('click', () => {
+                if (GameState.currentScreen === 'hub') {
+                    const hubEl = document.getElementById('hub-instruction');
+                    if (hubEl) SpeechEngine.toggleSpeak(hubEl.textContent, hubEl, 'hub-instruction');
+                } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    const q = GameState.currentLevelObj.questions[GameState.currentQuestionIndex];
+                    SpeechEngine.toggleSpeak(q.instruction, document.getElementById('instruction-box'), `prompt-${q.conceptId}`);
+                }
+            });
+
+            document.getElementById('btn-speed')?.addEventListener('click', () => {
+                const mode = SpeechPacing.cycle();
+                document.getElementById('speed-icon').textContent = mode.icon;
+                document.getElementById('speed-label').textContent = mode.label;
+                document.getElementById('speed-short').textContent = mode.shortLabel;
+                document.getElementById('btn-speed').title = mode.title;
+
+                if (GameState.currentScreen === 'hub') {
+                    const hubEl = document.getElementById('hub-instruction');
+                    if (hubEl) SpeechEngine.speak(hubEl.textContent, hubEl, 'hub-instruction');
+                } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    const q = GameState.currentLevelObj.questions[GameState.currentQuestionIndex];
+                    SpeechEngine.speak(q.instruction, document.getElementById('instruction-box'), `prompt-${q.conceptId}`);
+                }
+            });
+
+            const instructionBox = document.getElementById('instruction-box');
+            const triggerPromptToggle = () => {
+                if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    const q = GameState.currentLevelObj.questions[GameState.currentQuestionIndex];
+                    SpeechEngine.toggleSpeak(q.instruction, instructionBox, `prompt-${q.conceptId}`);
+                }
+            };
+            instructionBox?.addEventListener('click', () => {
+                if (isTouchDragging) return;
+                triggerPromptToggle();
+            });
+            instructionBox?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    triggerPromptToggle();
+                }
+            });
+
+            document.getElementById('btn-scroll-hint')?.addEventListener('click', () => {
+                const optionsEl = document.getElementById('level-options');
+                if (optionsEl) optionsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+
+            document.getElementById('btn-educator')?.addEventListener('click', () => {
+                SpeechEngine.stop();
+                SpeechEngine.loadVoices();
+                document.getElementById('modal-educator').classList.remove('hidden');
+                scheduleSafeTimer(() => document.getElementById('educator-box').classList.remove('scale-90'), 15);
+            });
+
+            document.getElementById('btn-close-educator')?.addEventListener('click', () => {
+                closeAllModals();
+            });
+
+            document.getElementById('voice-select')?.addEventListener('change', (e) => {
+                SpeechEngine.selectVoiceByURI(e.target.value);
+            });
+
+            document.getElementById('btn-test-voice')?.addEventListener('click', () => {
+                const sample = "Kia ora, Junior Kaitiaki! Welcome to Kākāpō's Advanced Social Studies Journey for NZC Levels 3–4 in Aotearoa, honouring Te Tiriti o Waitangi, mana whenua, manaakitanga, and kaitiakitanga.";
+                SpeechEngine.toggleSpeak(sample, document.getElementById('btn-test-voice'), 'educator-test-sample');
+            });
+
+            document.getElementById('btn-sfx')?.addEventListener('click', () => SoundManager.toggleSfx());
+            document.getElementById('btn-music')?.addEventListener('click', () => SoundManager.toggleMusic());
+
+            // Global Keyboard Shortcuts: Escape closes modals; Enter advances mastered brief (strictly guarded)
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const anyModalOpen = ['modal-educator', 'modal-success', 'modal-finale']
+                        .some((id) => !document.getElementById(id)?.classList.contains('hidden'));
+                    if (anyModalOpen) {
+                        e.preventDefault();
+                        closeAllModals();
+                    }
+                    return;
+                }
+
+                if (e.key === 'Enter' && GameState.currentScreen === 'level') {
+                    const anyModalOpen = ['modal-educator', 'modal-success', 'modal-finale']
+                        .some((id) => !document.getElementById(id)?.classList.contains('hidden'));
+                    if (anyModalOpen) return;
+                    if (document.activeElement && document.activeElement.id === 'instruction-box') return;
+                    if (GameState.hasMasteredCurrentQuestion && !GameState.hasAdvancedCurrentQuestion && !GameState.isTransitioning) {
+                        e.preventDefault();
+                        advanceToNextBrief();
+                    }
+                }
+            });
+
+            // Silent-click guard so narration/audio buttons never emit overlapping UI click pops
+            document.body.addEventListener('click', (e) => {
+                const btn = e.target.closest('.game-btn');
+                if (!btn || btn.dataset.silentClick === 'true') return;
+                SoundManager.playClick();
+            });
+
+            renderHub();
+        };
+    </script>
+</body>
+</html>
